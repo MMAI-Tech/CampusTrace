@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Student Dashboard</h1>
+        <p id="welcome-line"></p>
+      </div>
+
+      <!-- Statistic cards. The numbers are filled in by JavaScript from
+           getStudentStats(). Each card links to the relevant page. -->
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <!-- Quick links to the main student actions. -->
+      <div class="section-head">
+        <h2>Quick actions</h2>
+      </div>
+      <div class="panel">
+        <div class="form-actions">
+          <a href="report-lost.html" class="btn btn-primary">Report a lost item</a>
+          <a href="browse-items.html" class="btn btn-accent">Browse found items</a>
+          <a href="my-reported.html" class="btn btn-outline">My reported items</a>
+          <a href="my-claims.html" class="btn btn-outline">My claims</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Student view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/student.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("student");
+    if (user !== null) {
+      buildNav("student-dashboard.html");
+      document.getElementById("welcome-line").textContent =
+        "Welcome back, " + user.name + ".";
+      renderStats();
+    }
+
+    function renderStats() {
+      // getStudentStats() (in student.js) returns all the counts.
+      const stats = getStudentStats();
+
+      // Each card: a number, a label, an accent colour, and a link.
+      const cards = [
+        { number: stats.availableItems, label: "Found items available to claim",
+          accent: "accent-amber", href: "browse-items.html" },
+        { number: stats.myReports, label: "Items you reported",
+          accent: "", href: "my-reported.html" },
+        { number: stats.myPendingReports, label: "Your reports pending review",
+          accent: "accent-red", href: "my-reported.html" },
+        { number: stats.myClaims, label: "Claims you made",
+          accent: "", href: "my-claims.html" },
+        { number: stats.myPendingClaims, label: "Your claims pending review",
+          accent: "accent-green", href: "my-claims.html" }
+      ];
+
+      let html = "";
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        // Wrap each card in a link so the whole card is clickable.
+        html += '<a class="stat-card ' + card.accent + '" href="' + card.href +
+                '" style="text-decoration:none;">';
+        html +=   '<div class="stat-number">' + card.number + "</div>";
+        html +=   '<div class="stat-label">' + card.label + "</div>";
+        html += "</a>";
+      }
+
+      document.getElementById("stat-grid").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

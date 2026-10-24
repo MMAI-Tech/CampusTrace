@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Claims - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Manage Claims</h1>
+        <p>
+          Review the identifying details each student provided, then approve
+          or reject the claim. Approving a claim marks the item as claimed.
+        </p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <!-- Filter claims by status. -->
+      <div class="filter-bar">
+        <select id="filter-status">
+          <option value="">All claim statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div id="claims-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Administrator view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("admin");
+    if (user !== null) {
+      buildNav("manage-claims.html");
+      document.getElementById("filter-status").addEventListener("change", renderClaims);
+      renderClaims();
+    }
+
+    function renderClaims() {
+      // getAllClaimsDetailed() joins each claim with its item + student name.
+      const all = getAllClaimsDetailed();
+      const statusFilter = document.getElementById("filter-status").value;
+
+      // Apply the status filter (empty = show all).
+      const claims = [];
+      for (let i = 0; i < all.length; i++) {
+        if (statusFilter === "" || all[i].claim.status === statusFilter) {
+          claims.push(all[i]);
+        }
+      }
+
+      const container = document.getElementById("claims-container");
+
+      if (claims.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">No claims match the current filter.</div>';
+        return;
+      }
+
+      let rows = "";
+      for (let i = 0; i < claims.length; i++) {
+        const claim = claims[i].claim;
+        const item = claims[i].item;
+        const studentName = claims[i].studentName;
+
+        // The item might be missing in rare cases; guard against null.
+        const itemName = item !== null ? item.name : "(item removed)";
+        const itemStatus = item !== null ? statusBadge(item.itemStatus) : "&mdash;";
+
+        rows += "<tr>";
+        rows +=   "<td><strong>" + escapeHtml(itemName) + "</strong></td>";
+        rows +=   "<td>" + escapeHtml(studentName) + "</td>";
+        rows +=   '<td><span class="item-meta">' + escapeHtml(claim.description) + "</span></td>";
+        rows +=   "<td>" + formatDate(claim.createdAt) + "</td>";
+        rows +=   "<td>" + statusBadge(claim.status) + "</td>";
+        rows +=   "<td>" + itemStatus + "</td>";
+        rows +=   "<td>" + buildClaimActions(claim, item) + "</td>";
+        rows += "</tr>";
+      }
+
+      container.innerHTML =
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr>" +
+            "<th>Item</th><th>Claimant</th><th>Identifying details</th>" +
+            "<th>Submitted</th><th>Claim</th><th>Item status</th><th>Actions</th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+
+    /*
+      buildClaimActions(claim, item)
+      ------------------------------------------------------
+      - pending claim -> Approve / Reject
+      - approved claim + item "claimed" -> Mark returned
+      - otherwise -> dash
+    */
+    function buildClaimActions(claim, item) {
+      if (claim.status === "pending") {
+        return '<div class="table-actions">' +
+          '<button class="btn btn-primary btn-small" onclick="doApproveClaim(\'' + claim.id + '\')">Approve</button>' +
+          '<button class="btn btn-danger btn-small" onclick="doRejectClaim(\'' + claim.id + '\')">Reject</button>' +
+          "</div>";
+      }
+
+      if (claim.status === "approved" && item !== null && item.itemStatus === "claimed") {
+        return '<button class="btn btn-outline btn-small" onclick="doReturn(\'' + item.id + '\')">Mark returned</button>';
+      }
+
+      return '<span class="item-meta">&mdash;</span>';
+    }
+
+    function doApproveClaim(claimId) {
+      const result = approveClaim(claimId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderClaims();
+    }
+    function doRejectClaim(claimId) {
+      const result = rejectClaim(claimId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderClaims();
+    }
+    function doReturn(itemId) {
+      const result = markItemReturned(itemId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderClaims();
+    }
+  </script>
+</body>
+</html>

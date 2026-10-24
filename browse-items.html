@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Items - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Browse Lost &amp; Found</h1>
+        <p>
+          These are the reports an administrator has approved. Found an item
+          that is yours? Open it and submit a claim.
+        </p>
+      </div>
+
+      <!-- Search + filters. The keyword box and three dropdowns together
+           decide which items are shown. -->
+      <div class="filter-bar">
+        <input type="text" id="search" placeholder="Search by name or keyword...">
+        <select id="filter-category"></select>
+        <select id="filter-location"></select>
+        <select id="filter-status">
+          <option value="">All types / statuses</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+          <option value="claim_requested">Claim Requested</option>
+          <option value="claimed">Claimed</option>
+          <option value="returned">Returned</option>
+        </select>
+      </div>
+
+      <!-- A short line telling the user how many items matched. -->
+      <p id="result-count" class="item-meta" style="margin-bottom:12px;"></p>
+
+      <!-- The item cards are inserted here by JavaScript. -->
+      <div id="item-list" class="item-grid"></div>
+
+      <!-- Shown when nothing matches the current search/filters. -->
+      <div id="empty-state" class="empty-state" style="display:none;">
+        No items match your search right now. Try clearing the filters.
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Modal: item details + claim form =====
+       It starts hidden. JavaScript fills it in and shows it when a
+       card's "View details" button is clicked. -->
+  <div class="modal-overlay" id="item-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modal-title">Item details</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Details are filled in here. -->
+        <div id="modal-details"></div>
+
+        <!-- Message area inside the modal (e.g. claim success/error). -->
+        <div id="modal-message" class="message" style="margin-top:14px;"></div>
+
+        <!-- The claim form. It is only shown when the item can be claimed.
+             For items that cannot be claimed, a short reason is shown instead. -->
+        <div id="claim-area" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="modal-close-2">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Student view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/student.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("student");
+
+    // We remember which item is open in the modal so the claim button
+    // knows which item to claim.
+    let openItemId = null;
+
+    if (user !== null) {
+      buildNav("browse-items.html");
+
+      // Fill the filter dropdowns. The "All ..." first option has an
+      // empty value, which getBrowsableItems() treats as "no filter".
+      fillSelect("filter-category", ITEM_CATEGORIES, "All categories");
+      fillSelect("filter-location", ITEM_LOCATIONS, "All locations");
+
+      // Re-run the list whenever the search box or a filter changes.
+      document.getElementById("search").addEventListener("input", renderList);
+      document.getElementById("filter-category").addEventListener("change", renderList);
+      document.getElementById("filter-location").addEventListener("change", renderList);
+      document.getElementById("filter-status").addEventListener("change", renderList);
+
+      // Wire up the two ways to close the modal.
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      document.getElementById("modal-close-2").addEventListener("click", closeModal);
+      // Clicking the dark area outside the box also closes it.
+      document.getElementById("item-modal").addEventListener("click", function (event) {
+        if (event.target.id === "item-modal") {
+          closeModal();
+        }
+      });
+
+      // Show the full list on first load.
+      renderList();
+    }
+
+    /*
+      renderList()
+      ------------------------------------------------------
+      Reads the current search + filters, asks student.js for the
+      matching items, and builds a card for each one.
+    */
+    function renderList() {
+      const filters = {
+        keyword: document.getElementById("search").value,
+        category: document.getElementById("filter-category").value,
+        location: document.getElementById("filter-location").value,
+        status: document.getElementById("filter-status").value
+      };
+
+      const items = getBrowsableItems(filters);
+      const listBox = document.getElementById("item-list");
+      const emptyBox = document.getElementById("empty-state");
+      const countLine = document.getElementById("result-count");
+
+      // Update the "N items found" line.
+      if (items.length === 1) {
+        countLine.textContent = "1 item found";
+      } else {
+        countLine.textContent = items.length + " items found";
+      }
+
+      // Empty state when nothing matches.
+      if (items.length === 0) {
+        listBox.innerHTML = "";
+        emptyBox.style.display = "block";
+        return;
+      }
+      emptyBox.style.display = "none";
+
+      // Build the cards. escapeHtml() keeps user text safe inside HTML.
+      let html = "";
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        html += '<div class="item-card">';
+        html +=   '<div class="item-top">';
+        html +=     '<h3>' + escapeHtml(item.name) + "</h3>";
+        html +=     '<span class="type-tag ' + item.reportType + '">' +
+                      statusLabel(item.reportType) + "</span>";
+        html +=   "</div>";
+        html +=   '<div class="item-meta">' +
+                    escapeHtml(item.category) + " &middot; " +
+                    escapeHtml(item.location) + " &middot; " +
+                    formatDate(item.date) + "</div>";
+        html +=   '<div>' + statusBadge(item.itemStatus) + "</div>";
+        html +=   '<p class="item-desc">' + escapeHtml(item.description) + "</p>";
+        html +=   '<div class="item-actions">';
+        html +=     '<button type="button" class="btn btn-primary btn-small" ' +
+                    'onclick="openModal(\'' + item.id + '\')">View details</button>';
+        html +=   "</div>";
+        html += "</div>";
+      }
+      listBox.innerHTML = html;
+    }
+
+    /*
+      openModal(itemId)
+      ------------------------------------------------------
+      Fills the modal with the chosen item's details, then decides
+      whether to show a claim form or a reason why it cannot be claimed.
+    */
+    function openModal(itemId) {
+      const item = getItemById(itemId);
+      if (item === null) {
+        return;
+      }
+      openItemId = itemId;
+
+      // Reset any message left over from a previous claim attempt.
+      const modalMessage = document.getElementById("modal-message");
+      modalMessage.style.display = "none";
+      modalMessage.className = "message";
+
+      document.getElementById("modal-title").textContent = item.name;
+
+      // Build the details list.
+      let details = "";
+      details += detailRow("Type", statusLabel(item.reportType));
+      details += detailRow("Category", escapeHtml(item.category));
+      details += detailRow("Location", escapeHtml(item.location));
+      details += detailRow("Date", formatDate(item.date));
+      details += detailRow("Status", statusBadge(item.itemStatus));
+      details += detailRow("Description", escapeHtml(item.description));
+      document.getElementById("modal-details").innerHTML = details;
+
+      // Decide what goes in the claim area.
+      const claimArea = document.getElementById("claim-area");
+      const eligibility = canStudentClaim(item, user);
+
+      if (eligibility.allowed) {
+        // Show the claim form.
+        let formHtml = "";
+        formHtml += '<h3>Claim this item</h3>';
+        formHtml += '<p class="item-meta">Explain how you can identify it, so the admin can verify your claim.</p>';
+        formHtml += '<div class="form-group">';
+        formHtml +=   '<label for="claim-desc">Identifying details</label>';
+        formHtml +=   '<textarea id="claim-desc" placeholder="e.g. There is a sticker on the back and my name inside."></textarea>';
+        formHtml += "</div>";
+        formHtml += '<button type="button" class="btn btn-accent" id="submit-claim-btn">Submit claim</button>';
+        claimArea.innerHTML = formHtml;
+
+        document.getElementById("submit-claim-btn").addEventListener("click", handleClaim);
+      } else {
+        // Show the reason claiming is not available.
+        claimArea.innerHTML =
+          '<p class="item-meta"><strong>Claiming not available:</strong> ' +
+          escapeHtml(eligibility.reason) + "</p>";
+      }
+
+      // Show the modal.
+      document.getElementById("item-modal").classList.add("open");
+    }
+
+    /*
+      handleClaim()
+      ------------------------------------------------------
+      Reads the claim description and calls submitClaim() in student.js.
+      On success it refreshes the list (the item leaves the "available"
+      state) and updates the modal to confirm.
+    */
+    function handleClaim() {
+      const description = document.getElementById("claim-desc").value;
+      const result = submitClaim(openItemId, description);
+
+      if (result.success) {
+        showMessage("modal-message", "Your claim was submitted and is now pending review.", "success");
+        // The claim form is no longer needed for this item.
+        document.getElementById("claim-area").innerHTML = "";
+        // Refresh the list behind the modal so the status updates.
+        renderList();
+      } else {
+        showMessage("modal-message", result.message, "error");
+      }
+    }
+
+    /*
+      closeModal()
+      ------------------------------------------------------
+      Hides the modal and forgets which item was open.
+    */
+    function closeModal() {
+      document.getElementById("item-modal").classList.remove("open");
+      openItemId = null;
+    }
+
+    /*
+      detailRow(label, value)
+      ------------------------------------------------------
+      Small helper that returns the HTML for one row in the details list.
+    */
+    function detailRow(label, value) {
+      return '<div class="detail-row">' +
+               '<span class="detail-label">' + label + "</span>" +
+               '<span class="detail-value">' + value + "</span>" +
+             "</div>";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Reports - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Manage Reports</h1>
+        <p>Review submitted lost and found reports, then approve or reject them.</p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <!-- Filters: by report type (lost/found) and by review status. -->
+      <div class="filter-bar">
+        <select id="filter-type">
+          <option value="">All types (lost &amp; found)</option>
+          <option value="lost">Lost reports</option>
+          <option value="found">Found reports</option>
+        </select>
+        <select id="filter-moderation">
+          <option value="">All review statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div id="reports-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Administrator view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("admin");
+    if (user !== null) {
+      buildNav("manage-reports.html");
+
+      // Re-render whenever a filter changes.
+      document.getElementById("filter-type").addEventListener("change", renderReports);
+      document.getElementById("filter-moderation").addEventListener("change", renderReports);
+
+      renderReports();
+    }
+
+    function renderReports() {
+      const filters = {
+        reportType: document.getElementById("filter-type").value,
+        moderationStatus: document.getElementById("filter-moderation").value
+      };
+
+      const reports = getAllReports(filters);
+      const container = document.getElementById("reports-container");
+
+      if (reports.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">No reports match the current filters.</div>';
+        return;
+      }
+
+      let rows = "";
+      for (let i = 0; i < reports.length; i++) {
+        const item = reports[i];
+
+        rows += "<tr>";
+        rows +=   "<td><strong>" + escapeHtml(item.name) + "</strong><br>" +
+                    '<span class="item-meta">' + escapeHtml(item.description) + "</span></td>";
+        rows +=   '<td><span class="type-tag ' + item.reportType + '">' +
+                    statusLabel(item.reportType) + "</span></td>";
+        rows +=   "<td>" + escapeHtml(item.category) + "<br>" +
+                    '<span class="item-meta">' + escapeHtml(item.location) + "</span></td>";
+        rows +=   "<td>" + escapeHtml(getUserName(item.reportedBy)) + "</td>";
+        rows +=   "<td>" + statusBadge(item.moderationStatus) + "</td>";
+        rows +=   "<td>" + statusBadge(item.itemStatus) + "</td>";
+        rows +=   "<td>" + buildActions(item) + "</td>";
+        rows += "</tr>";
+      }
+
+      container.innerHTML =
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr>" +
+            "<th>Item</th><th>Type</th><th>Category / Location</th>" +
+            "<th>Reported by</th><th>Review</th><th>Item status</th><th>Actions</th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+
+    /*
+      buildActions(item)
+      ------------------------------------------------------
+      Decides which buttons a report row shows, based on its status:
+        - pending   -> Approve / Reject
+        - approved + itemStatus "claimed" -> Mark returned
+        - otherwise -> a short dash (no action available)
+    */
+    function buildActions(item) {
+      if (item.moderationStatus === "pending") {
+        return '<div class="table-actions">' +
+          '<button class="btn btn-primary btn-small" onclick="doApprove(\'' + item.id + '\')">Approve</button>' +
+          '<button class="btn btn-danger btn-small" onclick="doReject(\'' + item.id + '\')">Reject</button>' +
+          "</div>";
+      }
+
+      if (item.moderationStatus === "approved" && item.itemStatus === "claimed") {
+        return '<button class="btn btn-outline btn-small" onclick="doReturn(\'' + item.id + '\')">Mark returned</button>';
+      }
+
+      return '<span class="item-meta">&mdash;</span>';
+    }
+
+    // Each action calls admin.js, shows a message, and refreshes the table.
+    function doApprove(itemId) {
+      const result = approveReport(itemId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderReports();
+    }
+    function doReject(itemId) {
+      const result = rejectReport(itemId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderReports();
+    }
+    function doReturn(itemId) {
+      const result = markItemReturned(itemId);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderReports();
+    }
+  </script>
+</body>
+</html>

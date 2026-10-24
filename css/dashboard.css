@@ -1,0 +1,218 @@
+/*
+  dashboard.css
+  ----------------------------------------------------------
+  Styles for the dashboards and the admin management screens:
+    - the row of statistic cards
+    - item/listing cards used when browsing
+    - data tables used by the admin pages
+    - small empty-state messages
+
+  Included on dashboard, browse, history, and admin pages.
+  The actual content for most of these arrives in Stages 3-5;
+  the styles are defined now so every page looks consistent.
+*/
+
+/* ---------- Statistic cards (dashboards) ---------- */
+/*
+  A responsive grid of small cards, each showing one number and
+  a label (for example "4 Pending reports"). Used on the student,
+  finder, and admin dashboards.
+*/
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.stat-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+
+/* A few accent variations so the cards are not all identical. */
+.stat-card.accent-amber { border-left-color: var(--amber); }
+.stat-card.accent-green { border-left-color: var(--green); }
+.stat-card.accent-red   { border-left-color: var(--red); }
+
+.stat-number {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ---------- Section heading with an action on the right ---------- */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 26px 0 14px 0;
+}
+
+.section-head h2 {
+  margin-bottom: 0;
+}
+
+/* ---------- Item listing cards (browse page) ---------- */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.item-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-card .item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.item-card h3 {
+  margin-bottom: 0;
+  font-size: 17px;
+}
+
+.item-meta {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.item-desc {
+  font-size: 14px;
+  color: var(--text);
+  /* keep card heights tidy by trimming very long descriptions */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.item-card .item-actions {
+  margin-top: auto;          /* push the button to the bottom */
+  padding-top: 6px;
+}
+
+/* A small tag showing the report type (Lost / Found) on a card. */
+.type-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+}
+.type-tag.lost  { background-color: var(--red-bg);  color: var(--red); }
+.type-tag.found { background-color: var(--blue-bg); color: var(--blue); }
+
+/* ---------- Filter / search bar (browse page) ---------- */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 22px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  width: 100%;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+}
+
+/* ---------- Data tables (admin + history pages) ---------- */
+/*
+  A wrapper allows the table to scroll sideways on small screens
+  instead of breaking the layout.
+*/
+.table-wrap {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 620px;          /* forces horizontal scroll rather than squashing */
+}
+
+table.data-table th,
+table.data-table td {
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+table.data-table th {
+  background-color: #eceae3;
+  color: var(--navy);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+table.data-table tbody tr:hover {
+  background-color: #faf9f6;
+}
+
+/* Put a little space between action buttons inside a table cell. */
+.table-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Empty state ---------- */
+/* Shown when a list or table has nothing to display. */
+.empty-state {
+  background-color: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 30px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 760px) {
+  .filter-bar {
+    grid-template-columns: 1fr 1fr;  /* two columns on tablets */
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-bar {
+    grid-template-columns: 1fr;      /* single column on phones */
+  }
+}

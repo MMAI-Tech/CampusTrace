@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finder Dashboard - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Finder Dashboard</h1>
+        <p id="welcome-line"></p>
+      </div>
+
+      <!-- Statistic cards, filled in by getFinderStats(). -->
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="section-head">
+        <h2>Quick actions</h2>
+      </div>
+      <div class="panel">
+        <div class="form-actions">
+          <a href="report-found.html" class="btn btn-primary">Report a found item</a>
+          <a href="my-reports.html" class="btn btn-outline">My found reports</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Finder view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/finder.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("finder");
+    if (user !== null) {
+      buildNav("finder-dashboard.html");
+      document.getElementById("welcome-line").textContent =
+        "Welcome back, " + user.name + ".";
+      renderStats();
+    }
+
+    function renderStats() {
+      const stats = getFinderStats();
+
+      const cards = [
+        { number: stats.myReports, label: "Items you reported",
+          accent: "", href: "my-reports.html" },
+        { number: stats.pendingReports, label: "Reports pending review",
+          accent: "accent-red", href: "my-reports.html" },
+        { number: stats.approvedReports, label: "Approved (now public)",
+          accent: "accent-green", href: "my-reports.html" },
+        { number: stats.claimsOnMyItems, label: "Claims on your items",
+          accent: "accent-amber", href: "my-reports.html" }
+      ];
+
+      let html = "";
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        html += '<a class="stat-card ' + card.accent + '" href="' + card.href +
+                '" style="text-decoration:none;">';
+        html +=   '<div class="stat-number">' + card.number + "</div>";
+        html +=   '<div class="stat-label">' + card.label + "</div>";
+        html += "</a>";
+      }
+
+      document.getElementById("stat-grid").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

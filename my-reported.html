@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reported Items - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>My Reported Items</h1>
+        <p>The lost items you have reported and where each one stands.</p>
+      </div>
+
+      <div id="reports-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Student view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/student.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("student");
+    if (user !== null) {
+      buildNav("my-reported.html");
+      renderReports();
+    }
+
+    function renderReports() {
+      // getMyReportedItems() returns only items this student reported.
+      const myItems = getMyReportedItems();
+      const container = document.getElementById("reports-container");
+
+      if (myItems.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">You have not reported any items yet. ' +
+          '<a href="report-lost.html">Report a lost item</a>.</div>';
+        return;
+      }
+
+      // Two separate status columns are shown here because an item has
+      // BOTH a moderation status (approved yet?) and an item status
+      // (lost/found/claimed/returned). Showing both is exactly what the
+      // documentation needs to describe.
+      let rows = "";
+      for (let i = 0; i < myItems.length; i++) {
+        const item = myItems[i];
+        rows += "<tr>";
+        rows +=   "<td>" + escapeHtml(item.name) + "</td>";
+        rows +=   "<td>" + escapeHtml(item.category) + "</td>";
+        rows +=   "<td>" + escapeHtml(item.location) + "</td>";
+        rows +=   "<td>" + formatDate(item.date) + "</td>";
+        rows +=   "<td>" + statusBadge(item.moderationStatus) + "</td>";
+        rows +=   "<td>" + statusBadge(item.itemStatus) + "</td>";
+        rows += "</tr>";
+      }
+
+      container.innerHTML =
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr>" +
+            "<th>Item</th><th>Category</th><th>Location</th><th>Date</th>" +
+            "<th>Review</th><th>Item status</th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+  </script>
+</body>
+</html>

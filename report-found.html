@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report a Found Item - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Report a Found Item</h1>
+        <p>
+          Found something on campus? Describe it here. An administrator will
+          review your report before it becomes visible to students.
+        </p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div class="panel">
+        <form id="found-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="name">Item name</label>
+              <input type="text" id="name" placeholder="e.g. Black Leather Wallet">
+              <div class="field-error" id="name-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category"></select>
+              <div class="field-error" id="category-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="location">Where you found it</label>
+              <select id="location"></select>
+              <div class="field-error" id="location-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="date">Date found</label>
+              <input type="date" id="date">
+              <div class="field-error" id="date-error"></div>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="description">Description</label>
+              <textarea id="description" placeholder="Colour, condition, any distinguishing marks, etc."></textarea>
+              <div class="field-error" id="description-error"></div>
+            </div>
+
+            <!-- Optional image. Selecting a file shows a live preview.
+                 Note: only the filename is saved in this demo (see below). -->
+            <div class="form-group span-2">
+              <label for="image">
+                Photo <span class="label-hint">(optional)</span>
+              </label>
+              <input type="file" id="image" accept="image/*">
+              <div class="image-preview" id="image-preview">
+                No image selected.
+              </div>
+              <p class="item-meta" style="margin-top:6px;">
+                The preview is shown from your device. For this demonstration
+                only the file name is stored, not the image file itself.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit report</button>
+            <a href="finder-dashboard.html" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Finder view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/finder.js"></script>
+  <script>
+    initApp();
+    // Only a logged-in finder may use this page.
+    const user = requireRole("finder");
+
+    // We remember the selected file's name so it can be saved with the report.
+    let selectedImageName = "";
+
+    if (user !== null) {
+      buildNav("report-found.html");
+
+      // Fill the shared category/location dropdowns.
+      fillSelect("category", ITEM_CATEGORIES, "Select a category");
+      fillSelect("location", ITEM_LOCATIONS, "Select a location");
+
+      // Live image preview when a file is chosen.
+      const imageInput = document.getElementById("image");
+      const previewBox = document.getElementById("image-preview");
+
+      imageInput.addEventListener("change", function () {
+        // If no file is chosen (or it was cleared), reset the preview.
+        if (imageInput.files.length === 0) {
+          selectedImageName = "";
+          previewBox.innerHTML = "No image selected.";
+          return;
+        }
+
+        const file = imageInput.files[0];
+        selectedImageName = file.name;
+
+        // FileReader reads the picked file so we can show it as a preview.
+        // This happens entirely in the browser; nothing is uploaded.
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          previewBox.innerHTML =
+            '<img src="' + event.target.result + '" alt="Selected item preview">' +
+            '<div style="margin-top:8px;">' + escapeHtml(file.name) + "</div>";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Handle the form submission.
+      const form = document.getElementById("found-form");
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        clearAllErrors();
+
+        const details = {
+          name: document.getElementById("name").value,
+          category: document.getElementById("category").value,
+          location: document.getElementById("location").value,
+          date: document.getElementById("date").value,
+          description: document.getElementById("description").value,
+          imageName: selectedImageName   // "" if none was chosen
+        };
+
+        const result = reportFoundItem(details);
+
+        if (result.success) {
+          showMessage(
+            "message",
+            "Your found-item report was submitted and is pending review.",
+            "success"
+          );
+          form.reset();
+          // Reset the dropdowns and the image preview after a successful submit.
+          fillSelect("category", ITEM_CATEGORIES, "Select a category");
+          fillSelect("location", ITEM_LOCATIONS, "Select a location");
+          selectedImageName = "";
+          previewBox.innerHTML = "No image selected.";
+          window.scrollTo(0, 0);
+        } else {
+          showMessage("message", result.message, "error");
+        }
+      });
+    }
+
+    function clearAllErrors() {
+      const ids = ["name", "category", "location", "date", "description"];
+      for (let i = 0; i < ids.length; i++) {
+        const errorBox = document.getElementById(ids[i] + "-error");
+        if (errorBox !== null) {
+          errorBox.style.display = "none";
+        }
+        document.getElementById(ids[i]).classList.remove("input-invalid");
+      }
+    }
+  </script>
+</body>
+</html>

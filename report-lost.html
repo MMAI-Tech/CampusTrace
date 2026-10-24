@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report a Lost Item - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Report a Lost Item</h1>
+        <p>
+          Tell us what you lost. Your report will be reviewed by an
+          administrator before it appears in the public listings.
+        </p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div class="panel">
+        <form id="lost-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="name">Item name</label>
+              <input type="text" id="name" placeholder="e.g. Spiral Notebook">
+              <div class="field-error" id="name-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category"></select>
+              <div class="field-error" id="category-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="location">Location last seen</label>
+              <select id="location"></select>
+              <div class="field-error" id="location-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="date">Date lost</label>
+              <input type="date" id="date">
+              <div class="field-error" id="date-error"></div>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="description">Description</label>
+              <textarea id="description" placeholder="Colour, brand, any marks, what was inside, etc."></textarea>
+              <div class="field-error" id="description-error"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit report</button>
+            <a href="student-dashboard.html" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Student view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/student.js"></script>
+  <script>
+    initApp();
+    // Only a logged-in student may use this page.
+    const user = requireRole("student");
+    if (user !== null) {
+      buildNav("report-lost.html");
+
+      // Fill the category and location dropdowns from the shared lists
+      // so they always match the ones used when browsing/filtering.
+      fillSelect("category", ITEM_CATEGORIES, "Select a category");
+      fillSelect("location", ITEM_LOCATIONS, "Select a location");
+
+      const form = document.getElementById("lost-form");
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        clearAllErrors();
+
+        // Collect the values the student typed/selected.
+        const details = {
+          name: document.getElementById("name").value,
+          category: document.getElementById("category").value,
+          location: document.getElementById("location").value,
+          date: document.getElementById("date").value,
+          description: document.getElementById("description").value
+        };
+
+        // reportLostItem() (in student.js) validates and saves.
+        const result = reportLostItem(details);
+
+        if (result.success) {
+          showMessage(
+            "message",
+            "Your lost-item report was submitted and is pending review.",
+            "success"
+          );
+          form.reset();
+          // Put the dropdowns back to their first option after reset.
+          fillSelect("category", ITEM_CATEGORIES, "Select a category");
+          fillSelect("location", ITEM_LOCATIONS, "Select a location");
+          window.scrollTo(0, 0);
+        } else {
+          showMessage("message", result.message, "error");
+        }
+      });
+    }
+
+    // Hide any error styling from a previous submit.
+    function clearAllErrors() {
+      const ids = ["name", "category", "location", "date", "description"];
+      for (let i = 0; i < ids.length; i++) {
+        const errorBox = document.getElementById(ids[i] + "-error");
+        if (errorBox !== null) {
+          errorBox.style.display = "none";
+        }
+        document.getElementById(ids[i]).classList.remove("input-invalid");
+      }
+    }
+  </script>
+</body>
+</html>

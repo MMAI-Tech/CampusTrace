@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Claims - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>My Claims</h1>
+        <p>The claims you have submitted and their current status.</p>
+      </div>
+
+      <!-- The table is inserted here if there are claims,
+           otherwise an empty-state message is shown. -->
+      <div id="claims-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Student view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/student.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("student");
+    if (user !== null) {
+      buildNav("my-claims.html");
+      renderClaims();
+    }
+
+    function renderClaims() {
+      // getMyClaims() returns { claim, itemName } objects for this student.
+      const myClaims = getMyClaims();
+      const container = document.getElementById("claims-container");
+
+      // Empty state.
+      if (myClaims.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">You have not submitted any claims yet. ' +
+          'Browse found items to make a claim.</div>';
+        return;
+      }
+
+      // Build a table row for each claim.
+      let rows = "";
+      for (let i = 0; i < myClaims.length; i++) {
+        const claim = myClaims[i].claim;
+        const itemName = myClaims[i].itemName;
+
+        rows += "<tr>";
+        rows +=   "<td>" + escapeHtml(itemName) + "</td>";
+        rows +=   "<td>" + escapeHtml(claim.description) + "</td>";
+        rows +=   "<td>" + formatDate(claim.createdAt) + "</td>";
+        rows +=   "<td>" + statusBadge(claim.status) + "</td>";
+        rows += "</tr>";
+      }
+
+      container.innerHTML =
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr>" +
+            "<th>Item</th><th>Your details</th><th>Submitted</th><th>Status</th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+  </script>
+</body>
+</html>

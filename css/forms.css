@@ -1,0 +1,291 @@
+/*
+  forms.css
+  ----------------------------------------------------------
+  Styles for forms and modals:
+    - the centered "auth card" used by login and register
+    - labels, inputs, selects, and textareas
+    - inline field errors
+    - the image preview box (used by the finder's report form)
+    - the modal used for item details + claim (used in Stage 3)
+
+  Included only on pages that have a form or modal.
+*/
+
+/* ---------- Centered card for login / register ---------- */
+.auth-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.auth-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-card h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.auth-card .subtitle {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+/* A line of small text under the form, e.g. "Already have an account?" */
+.auth-switch {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- Form fields ---------- */
+/*
+  Every form field is wrapped in a .form-group so the label,
+  input, and any error line stack neatly with consistent spacing.
+*/
+.form-group {
+  margin-bottom: 16px;
+}
+
+/* Labels are always visible (good for accessibility). */
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+/* A small "optional" hint can sit next to a label. */
+.label-hint {
+  font-weight: normal;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text);
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;         /* let the user grow it downward only */
+}
+
+/* Clear focus state for keyboard and mouse users. */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(31, 58, 95, 0.15);
+}
+
+/* Inline error text shown under a specific field. */
+.field-error {
+  display: none;            /* shown by JavaScript when needed */
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+/* When a field is invalid we add this class to turn its border red. */
+.input-invalid {
+  border-color: var(--red) !important;
+}
+
+/* The row of buttons at the bottom of a form. */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* A two-column layout for wider forms (e.g. report forms on desktop). */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+
+/* Let a field span both columns when it needs the full width. */
+.form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Radio choice (used to pick Student or Finder) ---------- */
+.role-choice {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.role-option {
+  flex: 1;
+  min-width: 140px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+/* Highlight the option that is currently selected. */
+.role-option.selected {
+  border-color: var(--amber);
+  background-color: var(--yellow-bg);
+}
+
+.role-option input {
+  margin-right: 8px;
+}
+
+.role-option .role-title {
+  font-weight: bold;
+  color: var(--navy);
+}
+
+.role-option .role-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- Image preview (finder report form, Stage 4) ---------- */
+.image-preview {
+  margin-top: 10px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: var(--radius);
+}
+
+/* ---------- Modal (item details + claim, Stage 3) ---------- */
+/*
+  The modal is a box that appears on top of the page. It starts
+  hidden (display:none) and JavaScript shows it when needed.
+  The dark overlay behind it dims the rest of the page.
+*/
+.modal-overlay {
+  display: none;            /* shown by JavaScript */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(22, 43, 71, 0.55);
+  z-index: 100;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Add this class (from JS) to make the overlay visible as a flex box. */
+.modal-overlay.open {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.modal-box {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 520px;
+  margin-top: 40px;
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--navy);
+  color: #ffffff;
+  padding: 14px 18px;
+}
+
+.modal-head h2 {
+  color: #ffffff;
+  font-size: 19px;
+  margin: 0;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.modal-close:hover {
+  color: var(--amber);
+}
+
+.modal-body {
+  padding: 18px;
+}
+
+.modal-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* A simple label/value list used inside the item details modal. */
+.detail-row {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.detail-row:last-child {
+  border-bottom: none;
+}
+.detail-label {
+  width: 120px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.detail-value {
+  color: var(--text);
+}
+
+/* ---------- Responsive form tweaks ---------- */
+@media (max-width: 620px) {
+  .form-grid {
+    grid-template-columns: 1fr;   /* single column on phones */
+  }
+}

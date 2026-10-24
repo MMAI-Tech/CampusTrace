@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-header">
+        <h1>Manage Users</h1>
+        <p>
+          Registered users in the demonstration system. You can disable or
+          reactivate students and finders. A disabled user cannot log in.
+        </p>
+      </div>
+
+      <div id="message" class="message"></div>
+      <div id="users-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CampusTrace &middot; Administrator view</div>
+  </footer>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    initApp();
+    const user = requireRole("admin");
+    if (user !== null) {
+      buildNav("manage-users.html");
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const users = getAllUsers();
+      const container = document.getElementById("users-container");
+
+      if (users.length === 0) {
+        container.innerHTML = '<div class="empty-state">No users found.</div>';
+        return;
+      }
+
+      let rows = "";
+      for (let i = 0; i < users.length; i++) {
+        const u = users[i];
+
+        // Show the active/disabled state as a coloured badge.
+        // We reuse the badge styles: approved (green) for active,
+        // rejected (red) for disabled.
+        let stateBadge;
+        if (u.active) {
+          stateBadge = '<span class="badge badge-approved">Active</span>';
+        } else {
+          stateBadge = '<span class="badge badge-rejected">Disabled</span>';
+        }
+
+        rows += "<tr>";
+        rows +=   "<td>" + escapeHtml(u.name) + "</td>";
+        rows +=   "<td>" + escapeHtml(u.email) + "</td>";
+        rows +=   "<td>" + statusLabel(u.role) + "</td>";
+        rows +=   "<td>" + stateBadge + "</td>";
+        rows +=   "<td>" + buildUserActions(u) + "</td>";
+        rows += "</tr>";
+      }
+
+      container.innerHTML =
+        '<div class="table-wrap"><table class="data-table">' +
+          "<thead><tr>" +
+            "<th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+
+    /*
+      buildUserActions(u)
+      ------------------------------------------------------
+      Admin accounts cannot be disabled (so the system is never locked
+      out), so they show no action. Students/finders show a Disable or
+      Reactivate button depending on their current state.
+    */
+    function buildUserActions(u) {
+      if (u.role === "admin") {
+        return '<span class="item-meta">&mdash;</span>';
+      }
+
+      if (u.active) {
+        return '<button class="btn btn-danger btn-small" onclick="doSetActive(\'' +
+               u.id + '\', false)">Disable</button>';
+      }
+      return '<button class="btn btn-primary btn-small" onclick="doSetActive(\'' +
+             u.id + '\', true)">Reactivate</button>';
+    }
+
+    function doSetActive(userId, makeActive) {
+      const result = setUserActive(userId, makeActive);
+      showMessage("message", result.message, result.success ? "success" : "error");
+      renderUsers();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This meta tag makes the page scale correctly on phones. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusTrace - Campus Lost &amp; Found</title>
+
+  <!-- Shared stylesheet used by every page. -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Top navigation ===== -->
+  <!-- buildNav() in app.js fills #nav-links based on who is logged in. -->
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <!-- ===== Hero section ===== -->
+  <header class="hero">
+    <div class="container">
+      <h1>Lost something on campus? Found something that isn't yours?</h1>
+      <p>
+        CampusTrace is the university's lost and found service. Report items,
+        browse what has been handed in, and claim what belongs to you - all
+        in one place.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="register.html">Create an account</a>
+        <a class="btn btn-outline" href="login.html" style="color:#fff;border-color:#fff;">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== How it works ===== -->
+  <main class="page">
+    <div class="container">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">STEP 1</div>
+          <h3>Report</h3>
+          <p>
+            Students report lost belongings and finders report items they
+            have picked up, with a description and location.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-number">STEP 2</div>
+          <h3>Verify</h3>
+          <p>
+            An administrator reviews every report. Only approved items
+            appear in the public listings.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-number">STEP 3</div>
+          <h3>Claim &amp; return</h3>
+          <p>
+            Students claim a found item by giving identifying details. Once
+            approved and handed back, it is marked as returned.
+          </p>
+        </div>
+      </div>
+
+      <!-- Demo credentials shown openly, because this is a classroom demo. -->
+      <div class="demo-note">
+        <strong>Demonstration accounts</strong> &mdash; this is a front-end
+        demo, so these login details are shown on purpose:
+        <br>Student: <strong>student@campus.edu</strong> / student123
+        &nbsp;|&nbsp; Finder: <strong>finder@campus.edu</strong> / finder123
+        &nbsp;|&nbsp; Admin: <strong>admin@campus.edu</strong> / admin123
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      CampusTrace &middot; Software Engineering semester project &middot;
+      Front-end demonstration (no backend)
+    </div>
+  </footer>
+
+  <!-- ===== Scripts =====
+       Order matters: sample-data and storage must load before the files
+       that use them. app.js runs last and builds the navigation. -->
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Make sure the demo data exists, then build the nav for this page.
+    initApp();
+    buildNav("index.html");
+  </script>
+</body>
+</html>

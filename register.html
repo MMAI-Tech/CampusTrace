@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - CampusTrace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <span class="brand-mark"></span>
+        CampusTrace
+      </a>
+      <div id="nav-links"></div>
+    </div>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="subtitle">Register as a Student or a Finder.</p>
+
+      <div id="message" class="message"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="e.g. Ayesha Khan">
+          <div class="field-error" id="name-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@campus.edu">
+          <div class="field-error" id="email-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <span class="label-hint">(at least 6 characters)</span></label>
+          <input type="password" id="password" name="password" placeholder="Choose a password">
+          <div class="field-error" id="password-error"></div>
+        </div>
+
+        <!-- Role selection. Admin is intentionally NOT an option here:
+             administrator accounts are not created through public sign-up. -->
+        <div class="form-group">
+          <label>I am a</label>
+          <div class="role-choice" id="role-choice">
+            <label class="role-option selected" id="role-student-option">
+              <input type="radio" name="role" value="student" checked>
+              <span class="role-title">Student</span>
+              <span class="role-desc">Report lost items and claim found ones.</span>
+            </label>
+            <label class="role-option" id="role-finder-option">
+              <input type="radio" name="role" value="finder">
+              <span class="role-title">Finder</span>
+              <span class="role-desc">Report items you have found on campus.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </div>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="login.html">Log in</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initApp();
+    buildNav("register.html");
+
+    // Highlight whichever role card is selected (purely visual).
+    const roleInputs = document.querySelectorAll('input[name="role"]');
+    const studentOption = document.getElementById("role-student-option");
+    const finderOption = document.getElementById("role-finder-option");
+
+    for (let i = 0; i < roleInputs.length; i++) {
+      roleInputs[i].addEventListener("change", function () {
+        if (this.value === "student") {
+          studentOption.classList.add("selected");
+          finderOption.classList.remove("selected");
+        } else {
+          finderOption.classList.add("selected");
+          studentOption.classList.remove("selected");
+        }
+      });
+    }
+
+    // Handle the registration form submission.
+    const registerForm = document.getElementById("register-form");
+    registerForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      // Clear previous field errors.
+      hideFieldError("name-error", "name");
+      hideFieldError("email-error", "email");
+      hideFieldError("password-error", "password");
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+
+      // Lightweight per-field checks for clear inline feedback.
+      let hasError = false;
+      if (name.trim() === "") {
+        showFieldError("name-error", "name", "Please enter your name.");
+        hasError = true;
+      }
+      if (email.trim() === "") {
+        showFieldError("email-error", "email", "Email is required.");
+        hasError = true;
+      }
+      if (password.trim() === "") {
+        showFieldError("password-error", "password", "Password is required.");
+        hasError = true;
+      }
+      if (hasError) {
+        return;
+      }
+
+      // registerUser() in auth.js does the deeper checks (email format,
+      // password length, duplicate email) and saves the account.
+      const result = registerUser(name, email, password, role);
+
+      if (result.success) {
+        // Log the new user in automatically, then go to their dashboard.
+        setSession(result.user.id);
+        showMessage("message", "Account created. Redirecting...", "success");
+        redirectToDashboard(result.user.role);
+      } else {
+        showMessage("message", result.message, "error");
+      }
+    });
+
+    function showFieldError(errorId, inputId, text) {
+      const errorBox = document.getElementById(errorId);
+      errorBox.textContent = text;
+      errorBox.style.display = "block";
+      document.getElementById(inputId).classList.add("input-invalid");
+    }
+    function hideFieldError(errorId, inputId) {
+      document.getElementById(errorId).style.display = "none";
+      document.getElementById(inputId).classList.remove("input-invalid");
+    }
+  </script>
+</body>
+</html>
