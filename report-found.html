@@ -12,7 +12,7 @@
   <nav id="main-nav">
     <div class="nav-inner">
       <a class="nav-brand" href="index.html">
-        <span class="brand-mark"></span>
+        <img class="brand-mark" src="assets/images/campustrace-mark.svg" alt="" aria-hidden="true">
         CampusTrace
       </a>
       <div id="nav-links"></div>
@@ -64,8 +64,7 @@
               <div class="field-error" id="description-error"></div>
             </div>
 
-            <!-- Optional image. Selecting a file shows a live preview.
-                 Note: only the filename is saved in this demo (see below). -->
+            <!-- Optional image, resized and stored with the report locally. -->
             <div class="form-group span-2">
               <label for="image">
                 Photo <span class="label-hint">(optional)</span>
@@ -75,8 +74,7 @@
                 No image selected.
               </div>
               <p class="item-meta" style="margin-top:6px;">
-                The preview is shown from your device. For this demonstration
-                only the file name is stored, not the image file itself.
+                The photo is resized and saved with this report in this browser.
               </p>
             </div>
           </div>
@@ -104,8 +102,9 @@
     // Only a logged-in finder may use this page.
     const user = requireRole("finder");
 
-    // We remember the selected file's name so it can be saved with the report.
+    // Keep the resized image with the report in local browser storage.
     let selectedImageName = "";
+    let selectedImageData = "";
 
     if (user !== null) {
       buildNav("report-found.html");
@@ -122,20 +121,51 @@
         // If no file is chosen (or it was cleared), reset the preview.
         if (imageInput.files.length === 0) {
           selectedImageName = "";
+          selectedImageData = "";
           previewBox.innerHTML = "No image selected.";
           return;
         }
 
         const file = imageInput.files[0];
+        if (!file.type.startsWith("image/")) {
+          imageInput.value = "";
+          selectedImageName = "";
+          selectedImageData = "";
+          previewBox.textContent = "Choose a valid image file.";
+          showMessage("message", "The selected file is not an image.", "error");
+          return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+          imageInput.value = "";
+          selectedImageName = "";
+          selectedImageData = "";
+          previewBox.textContent = "No image selected.";
+          showMessage("message", "Choose an image smaller than 12 MB.", "error");
+          return;
+        }
         selectedImageName = file.name;
 
-        // FileReader reads the picked file so we can show it as a preview.
-        // This happens entirely in the browser; nothing is uploaded.
         const reader = new FileReader();
         reader.onload = function (event) {
-          previewBox.innerHTML =
-            '<img src="' + event.target.result + '" alt="Selected item preview">' +
-            '<div style="margin-top:8px;">' + escapeHtml(file.name) + "</div>";
+          const image = new Image();
+          image.onload = function () {
+            const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            selectedImageData = canvas.toDataURL("image/jpeg", 0.78);
+            previewBox.innerHTML =
+              '<img src="' + selectedImageData + '" alt="Selected item preview">' +
+              '<div style="margin-top:8px;">' + escapeHtml(file.name) + "</div>";
+          };
+          image.onerror = function () {
+            imageInput.value = "";
+            selectedImageName = "";
+            selectedImageData = "";
+            previewBox.textContent = "Could not read this image. Choose another file.";
+          };
+          image.src = event.target.result;
         };
         reader.readAsDataURL(file);
       });
@@ -152,7 +182,8 @@
           location: document.getElementById("location").value,
           date: document.getElementById("date").value,
           description: document.getElementById("description").value,
-          imageName: selectedImageName   // "" if none was chosen
+          imageName: selectedImageName,
+          imageData: selectedImageData
         };
 
         const result = reportFoundItem(details);
@@ -168,6 +199,7 @@
           fillSelect("category", ITEM_CATEGORIES, "Select a category");
           fillSelect("location", ITEM_LOCATIONS, "Select a location");
           selectedImageName = "";
+          selectedImageData = "";
           previewBox.innerHTML = "No image selected.";
           window.scrollTo(0, 0);
         } else {

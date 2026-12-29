@@ -12,7 +12,7 @@
   <nav id="main-nav">
     <div class="nav-inner">
       <a class="nav-brand" href="index.html">
-        <span class="brand-mark"></span>
+        <img class="brand-mark" src="assets/images/campustrace-mark.svg" alt="" aria-hidden="true">
         CampusTrace
       </a>
       <div id="nav-links"></div>
@@ -22,7 +22,7 @@
   <div class="auth-wrap">
     <div class="auth-card">
       <h1>Create your account</h1>
-      <p class="subtitle">Register as a Student or a Finder.</p>
+      <p class="subtitle" id="register-subtitle">Create an account to start using CampusTrace.</p>
 
       <div id="message" class="message"></div>
 
@@ -45,8 +45,6 @@
           <div class="field-error" id="password-error"></div>
         </div>
 
-        <!-- Role selection. Admin is intentionally NOT an option here:
-             administrator accounts are not created through public sign-up. -->
         <div class="form-group">
           <label>I am a</label>
           <div class="role-choice" id="role-choice">
@@ -59,6 +57,11 @@
               <input type="radio" name="role" value="finder">
               <span class="role-title">Finder</span>
               <span class="role-desc">Report items you have found on campus.</span>
+            </label>
+            <label class="role-option" id="role-admin-option" hidden>
+              <input type="radio" name="role" value="admin">
+              <span class="role-title">Administrator</span>
+              <span class="role-desc">Initial local setup only. Review reports, claims, and accounts.</span>
             </label>
           </div>
         </div>
@@ -82,19 +85,30 @@
     initApp();
     buildNav("register.html");
 
+    const adminOption = document.getElementById("role-admin-option");
+    const hasAdmin = getUsers().some(function (user) {
+      return user.role === "admin";
+    });
+    if (!hasAdmin) {
+      adminOption.hidden = false;
+      document.getElementById("register-subtitle").textContent =
+        "Create a Student or Finder account, or set up the first administrator on this browser.";
+    }
+
     // Highlight whichever role card is selected (purely visual).
     const roleInputs = document.querySelectorAll('input[name="role"]');
     const studentOption = document.getElementById("role-student-option");
     const finderOption = document.getElementById("role-finder-option");
+    const adminRoleOption = document.getElementById("role-admin-option");
+    const roleOptions = [studentOption, finderOption, adminRoleOption];
 
     for (let i = 0; i < roleInputs.length; i++) {
       roleInputs[i].addEventListener("change", function () {
-        if (this.value === "student") {
-          studentOption.classList.add("selected");
-          finderOption.classList.remove("selected");
-        } else {
-          finderOption.classList.add("selected");
-          studentOption.classList.remove("selected");
+        for (let j = 0; j < roleOptions.length; j++) {
+          roleOptions[j].classList.toggle(
+            "selected",
+            roleInputs[j].checked
+          );
         }
       });
     }
@@ -137,10 +151,7 @@
       const result = registerUser(name, email, password, role);
 
       if (result.success) {
-        // Log the new user in automatically, then go to their dashboard.
-        setSession(result.user.id);
-        showMessage("message", "Account created. Redirecting...", "success");
-        redirectToDashboard(result.user.role);
+        window.location.href = "login.html?registered=1";
       } else {
         showMessage("message", result.message, "error");
       }

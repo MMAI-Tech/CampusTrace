@@ -27,11 +27,9 @@
   Creates a new FOUND item report for the logged-in finder.
 
   "details" is a plain object:
-    { name, category, description, location, date, imageName }
+    { name, category, description, location, date, imageName, imageData }
 
-  imageName is OPTIONAL - it is just the filename of a picture the
-  finder selected. (See the note in report-found.html about why the
-  image itself is not stored in this demo.)
+  Image details are optional; imageData is a resized JPEG data URL.
 
   Returns:
     { success: true,  item: <the new item> }
@@ -65,6 +63,12 @@ function reportFoundItem(details) {
   if (details.description.trim() === "") {
     return { success: false, message: "Please enter a short description." };
   }
+  const imageData = details.imageData || "";
+  if (imageData !== "" &&
+      (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageData) ||
+       imageData.length > 1000000)) {
+    return { success: false, message: "The photo is too large or could not be processed. Choose a smaller image." };
+  }
 
   // Build the new item, linking it to the finder by their id.
   const items = getItems();
@@ -78,13 +82,21 @@ function reportFoundItem(details) {
     reportType: "found",
     reportedBy: user.id,                 // <-- the ID link to the finder
     imageName: details.imageName || "",  // optional filename, "" if none
+    imageData: imageData,
     moderationStatus: "pending",         // waits for admin review
     itemStatus: "found",
     createdAt: new Date().toISOString()
   };
 
   items.push(newItem);
-  saveItems(items);
+  try {
+    saveItems(items);
+  } catch (error) {
+    if (error && (error.name === "QuotaExceededError" || error.code === 22)) {
+      return { success: false, message: "Browser storage is full. Clear space or submit the report without a photo." };
+    }
+    throw error;
+  }
 
   return { success: true, item: newItem };
 }

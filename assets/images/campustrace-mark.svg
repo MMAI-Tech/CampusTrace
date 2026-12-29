@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">CampusTrace mark</title>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#c47a45"/>
+  <path d="M14 48V27l18-12 18 12v21" fill="none" stroke="#fff9ef" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M22 48V33h20v15M29 48V37h6v11" fill="none" stroke="#fff9ef" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <circle cx="32" cy="27" r="3" fill="#fff9ef"/>
+</svg>
