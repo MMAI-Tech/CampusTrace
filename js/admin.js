@@ -91,7 +91,7 @@ function getAdminStats() {
     if (items[i].moderationStatus === "pending") {
       pendingReports++;
     }
-    if (items[i].moderationStatus === "approved") {
+    if (items[i].moderationStatus === "approved" && items[i].reportType === "found") {
       approvedListings++;
     }
     if (items[i].itemStatus === "returned") {
@@ -292,6 +292,12 @@ function approveClaim(claimId) {
   }
   if (target.status !== "pending") {
     return { success: false, message: "Only pending claims can be approved." };
+  }
+
+  const item = getItemById(target.itemId);
+  if (item === null || item.reportType !== "found" ||
+      item.moderationStatus !== "approved" || item.itemStatus !== "claim_requested") {
+    return { success: false, message: "The item is no longer available for this claim." };
   }
 
   // Approve this claim, and reject any OTHER pending claims on the same item.

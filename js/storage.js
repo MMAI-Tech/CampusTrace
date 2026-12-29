@@ -29,40 +29,58 @@ const USERS_KEY = "campustrace_users";
 const ITEMS_KEY = "campustrace_items";
 const CLAIMS_KEY = "campustrace_claims";
 const SESSION_KEY = "campustrace_session"; // stores the id of the logged-in user
+const LEGACY_DATA_KEY = "campustrace_legacy_demo_removed";
 
 /*
   seedDataIfEmpty()
   ----------------------------------------------------------
-  Runs once at startup. If there is no data in localStorage yet
-  (for example, the very first time the site is opened), it copies
-  the sample data from sample-data.js into localStorage.
-
-  If data already exists, it does nothing - so your registered
-  accounts and reported items are never wiped on a refresh.
+  Initializes empty collections on the first visit. Accounts and
+  reports are created through the normal application workflow.
 */
 function seedDataIfEmpty() {
   if (localStorage.getItem(USERS_KEY) === null) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(SAMPLE_USERS));
+    localStorage.setItem(USERS_KEY, JSON.stringify([]));
   }
   if (localStorage.getItem(ITEMS_KEY) === null) {
-    localStorage.setItem(ITEMS_KEY, JSON.stringify(SAMPLE_ITEMS));
+    localStorage.setItem(ITEMS_KEY, JSON.stringify([]));
   }
   if (localStorage.getItem(CLAIMS_KEY) === null) {
-    localStorage.setItem(CLAIMS_KEY, JSON.stringify(SAMPLE_CLAIMS));
+    localStorage.setItem(CLAIMS_KEY, JSON.stringify([]));
+  }
+
+  // Remove only the exact starter fixtures from earlier versions, keeping
+  // every account and record created by a user.
+  if (localStorage.getItem(LEGACY_DATA_KEY) === null) {
+    const starterUserIds = ["u1", "u2", "u3", "u4"];
+    const starterItemIds = ["i1", "i2", "i3", "i4", "i5", "i6"];
+    const users = getUsers().filter(function (user) {
+      return starterUserIds.indexOf(user.id) === -1;
+    });
+    const items = getItems().filter(function (item) {
+      return starterItemIds.indexOf(item.id) === -1;
+    });
+    const claims = getClaims().filter(function (claim) {
+      return claim.id !== "c1" &&
+             starterItemIds.indexOf(claim.itemId) === -1 &&
+             starterUserIds.indexOf(claim.studentId) === -1;
+    });
+    saveUsers(users);
+    saveItems(items);
+    saveClaims(claims);
+    localStorage.setItem(LEGACY_DATA_KEY, "1");
   }
 }
 
 /*
   resetAllData()
   ----------------------------------------------------------
-  Wipes everything and reloads the original sample data.
-  Handy during a demo if the data gets messy and you want a
-  clean starting point. (A "Reset demo data" button can call this.)
+  Clears locally stored application data and returns the browser to
+  a clean first-run state.
 */
 function resetAllData() {
-  localStorage.setItem(USERS_KEY, JSON.stringify(SAMPLE_USERS));
-  localStorage.setItem(ITEMS_KEY, JSON.stringify(SAMPLE_ITEMS));
-  localStorage.setItem(CLAIMS_KEY, JSON.stringify(SAMPLE_CLAIMS));
+  localStorage.setItem(USERS_KEY, JSON.stringify([]));
+  localStorage.setItem(ITEMS_KEY, JSON.stringify([]));
+  localStorage.setItem(CLAIMS_KEY, JSON.stringify([]));
   localStorage.removeItem(SESSION_KEY);
 }
 

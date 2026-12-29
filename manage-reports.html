@@ -12,7 +12,7 @@
   <nav id="main-nav">
     <div class="nav-inner">
       <a class="nav-brand" href="index.html">
-        <span class="brand-mark"></span>
+        <img class="brand-mark" src="assets/images/campustrace-mark.svg" alt="" aria-hidden="true">
         CampusTrace
       </a>
       <div id="nav-links"></div>
@@ -89,7 +89,8 @@
         const item = reports[i];
 
         rows += "<tr>";
-        rows +=   "<td><strong>" + escapeHtml(item.name) + "</strong><br>" +
+        rows +=   "<td>" + itemImageMarkup(item) +
+                     "<strong>" + escapeHtml(item.name) + "</strong><br>" +
                     '<span class="item-meta">' + escapeHtml(item.description) + "</span></td>";
         rows +=   '<td><span class="type-tag ' + item.reportType + '">' +
                     statusLabel(item.reportType) + "</span></td>";

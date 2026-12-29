@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#183d39"/>
+      <stop offset=".58" stop-color="#315d52"/>
+      <stop offset="1" stop-color="#8d8a64"/>
+    </linearGradient>
+    <linearGradient id="building" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#e6d6ba"/>
+      <stop offset="1" stop-color="#bba982"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#526d52"/>
+      <stop offset="1" stop-color="#263f38"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="820" fill="url(#sky)"/>
+  <circle cx="1240" cy="166" r="84" fill="#d0a76e" opacity=".8"/>
+  <path d="M0 470 200 390l190 76 175-114 210 113 198-142 235 135 183-89 209 104v347H0Z" fill="#496957" opacity=".76"/>
+  <path d="M0 560 182 488l179 69 175-84 205 96 205-109 245 96 203-70 206 74v260H0Z" fill="#365849" opacity=".9"/>
+  <path d="M750 347h555v310H750z" fill="url(#building)"/>
+  <path d="m710 355 317-180 318 180z" fill="#273e38"/>
+  <path d="m767 343 260-144 260 144z" fill="#c47a45"/>
+  <path d="M820 390h415v267H820z" fill="#d8c6a5"/>
+  <path d="M858 411v246m77-246v246m77-246v246m77-246v246m77-246v246" stroke="#887d63" stroke-width="10"/>
+  <path d="M833 401h390m-390 137h390" stroke="#a99a78" stroke-width="8"/>
+  <rect x="990" y="526" width="74" height="131" fill="#52685b"/>
+  <path d="M1001 657v-97a26 26 0 0 1 52 0v97" fill="#314b41"/>
+  <g fill="#203d35">
+    <path d="M210 572c-66-62-49-151 10-195-2 44 14 57 29 73 13-65 58-95 87-111-10 46-3 72 22 107 35 50 31 94-4 126z"/>
+    <path d="M412 603c-55-52-40-125 9-161-2 37 12 48 24 61 11-54 48-79 72-92-9 38-3 60 18 89 29 42 26 78-3 103z"/>
+    <path d="M1320 597c-61-57-45-139 9-179-2 40 13 52 26 67 12-60 53-88 79-103-9 42-4 66 20 98 32 46 28 87-4 117z"/>
+  </g>
+  <g fill="#c47a45">
+    <circle cx="196" cy="465" r="7"/><circle cx="456" cy="510" r="6"/>
+    <circle cx="1338" cy="487" r="7"/><circle cx="1430" cy="550" r="5"/>
+  </g>
+  <path d="M0 682c260-62 490-58 752-4 254 52 503 50 848-25v167H0z" fill="url(#ground)"/>
+  <path d="M610 820c54-82 112-121 194-166 69-38 103-45 150-60 42 14 88 38 134 76 49 40 82 86 110 150z" fill="#d5c6a1" opacity=".75"/>
+  <path d="M790 820c42-71 87-113 164-162m147 162c-42-68-87-110-164-162" fill="none" stroke="#eee1c5" stroke-width="5" opacity=".55"/>
+</svg>

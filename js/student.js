@@ -121,8 +121,8 @@ function getBrowsableItems(filters) {
   for (let i = 0; i < allItems.length; i++) {
     const item = allItems[i];
 
-    // Rule: only approved reports are public.
-    if (item.moderationStatus !== "approved") {
+    // Only approved found reports are visible in the public browse page.
+    if (item.reportType !== "found" || item.moderationStatus !== "approved") {
       continue;
     }
 

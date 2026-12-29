@@ -15,7 +15,7 @@
   initApp()
   ----------------------------------------------------------
   Call this once near the top of every page's script.
-  It makes sure the sample data exists before anything else runs.
+  It makes sure the local data collections exist before anything else runs.
 */
 function initApp() {
   seedDataIfEmpty();
@@ -170,7 +170,7 @@ function buildNav(activePage) {
 
   // If logged in, add the person's name and a logout button.
   if (user !== null) {
-    html += '<span class="nav-user">' + user.name + " (" + statusLabel(user.role) + ")</span>";
+    html += '<span class="nav-user">' + escapeHtml(user.name) + " (" + statusLabel(user.role) + ")</span>";
     html += '<button class="nav-logout" id="logout-btn" type="button">Log out</button>';
   }
 
@@ -202,6 +202,20 @@ function escapeHtml(text) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+/*
+  itemImageMarkup(item)
+  ----------------------------------------------------------
+  Returns an image element only for locally generated JPEG data URLs.
+*/
+function itemImageMarkup(item) {
+  if (item === null || typeof item.imageData !== "string" ||
+      !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(item.imageData)) {
+    return "";
+  }
+  return '<img class="item-photo" src="' + item.imageData +
+         '" alt="Photo of ' + escapeHtml(item.name) + '">';
 }
 
 /*

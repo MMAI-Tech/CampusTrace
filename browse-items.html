@@ -13,7 +13,7 @@
   <nav id="main-nav">
     <div class="nav-inner">
       <a class="nav-brand" href="index.html">
-        <span class="brand-mark"></span>
+        <img class="brand-mark" src="assets/images/campustrace-mark.svg" alt="" aria-hidden="true">
         CampusTrace
       </a>
       <div id="nav-links"></div>
@@ -23,10 +23,10 @@
   <main class="page">
     <div class="container">
       <div class="page-header">
-        <h1>Browse Lost &amp; Found</h1>
+        <h1>Browse Found Items</h1>
         <p>
-          These are the reports an administrator has approved. Found an item
-          that is yours? Open it and submit a claim.
+          These found items have been approved by an administrator. Open an
+          item that belongs to you and submit a claim.
         </p>
       </div>
 
@@ -37,10 +37,9 @@
         <select id="filter-category"></select>
         <select id="filter-location"></select>
         <select id="filter-status">
-          <option value="">All types / statuses</option>
-          <option value="lost">Lost</option>
-          <option value="found">Found</option>
-          <option value="claim_requested">Claim Requested</option>
+          <option value="">All statuses</option>
+          <option value="found">Available</option>
+          <option value="claim_requested">Claim requested</option>
           <option value="claimed">Claimed</option>
           <option value="returned">Returned</option>
         </select>
@@ -171,6 +170,7 @@
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         html += '<div class="item-card">';
+        html += itemImageMarkup(item);
         html +=   '<div class="item-top">';
         html +=     '<h3>' + escapeHtml(item.name) + "</h3>";
         html +=     '<span class="type-tag ' + item.reportType + '">' +
@@ -212,7 +212,7 @@
       document.getElementById("modal-title").textContent = item.name;
 
       // Build the details list.
-      let details = "";
+      let details = itemImageMarkup(item);
       details += detailRow("Type", statusLabel(item.reportType));
       details += detailRow("Category", escapeHtml(item.category));
       details += detailRow("Location", escapeHtml(item.location));

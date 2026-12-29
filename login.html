@@ -12,7 +12,7 @@
   <nav id="main-nav">
     <div class="nav-inner">
       <a class="nav-brand" href="index.html">
-        <span class="brand-mark"></span>
+        <img class="brand-mark" src="assets/images/campustrace-mark.svg" alt="" aria-hidden="true">
         CampusTrace
       </a>
       <div id="nav-links"></div>
@@ -51,19 +51,11 @@
         Don't have an account? <a href="register.html">Register here</a>
       </p>
 
-      <div class="demo-note">
-        <strong>Demo logins:</strong>
-        <br>Student: student@campus.edu / student123
-        <br>Finder: finder@campus.edu / finder123
-        <br>Admin: admin@campus.edu / admin123
-      </div>
+      <p id="setup-note" class="item-meta"></p>
 
-      <!-- Reset control for demonstrations: puts the data back to the
-           original sample set. It needs two clicks so it is never
-           triggered by accident. -->
       <div style="margin-top:14px; text-align:center;">
         <button type="button" class="btn btn-outline btn-small" id="reset-btn">
-          Reset demo data
+          Clear local data
         </button>
       </div>
     </div>
@@ -76,6 +68,14 @@
   <script>
     initApp();
     buildNav("login.html");
+
+    if (new URLSearchParams(window.location.search).get("registered") === "1") {
+      showMessage("message", "Account created. Log in with your new credentials.", "success");
+    }
+    if (!getUsers().some(function (user) { return user.role === "admin"; })) {
+      document.getElementById("setup-note").textContent =
+        "No administrator is set up on this browser yet. The first admin can be created from registration.";
+    }
 
     // If someone is already logged in, send them to their dashboard.
     const alreadyLoggedIn = getCurrentUser();
@@ -133,7 +133,7 @@
       document.getElementById(inputId).classList.remove("input-invalid");
     }
 
-    // ----- Reset demo data (two-click confirm) -----
+    // ----- Clear local data (two-click confirm) -----
     // First click asks for confirmation; second click within a few
     // seconds actually resets. This avoids a real browser confirm()
     // dialog, which keeps it working the same way everywhere.
@@ -143,27 +143,27 @@
     resetBtn.addEventListener("click", function () {
       if (!resetArmed) {
         resetArmed = true;
-        resetBtn.textContent = "Click again to confirm reset";
+        resetBtn.textContent = "Click again to clear all local data";
         resetBtn.classList.remove("btn-outline");
         resetBtn.classList.add("btn-danger");
 
         // If they don't confirm within 4 seconds, cancel the armed state.
         setTimeout(function () {
           resetArmed = false;
-          resetBtn.textContent = "Reset demo data";
+          resetBtn.textContent = "Clear local data";
           resetBtn.classList.remove("btn-danger");
           resetBtn.classList.add("btn-outline");
         }, 4000);
         return;
       }
 
-      // Second click: reset everything and confirm.
-      resetAllData();          // from storage.js: restores the sample data
+      // Second click: clear accounts, reports, claims, and the session.
+      resetAllData();
       resetArmed = false;
-      resetBtn.textContent = "Reset demo data";
+      resetBtn.textContent = "Clear local data";
       resetBtn.classList.remove("btn-danger");
       resetBtn.classList.add("btn-outline");
-      showMessage("message", "Demo data has been reset to the original sample set.", "success");
+      showMessage("message", "Local data cleared. You can register a new account.", "success");
     });
   </script>
 </body>

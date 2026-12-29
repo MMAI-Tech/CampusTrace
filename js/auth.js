@@ -37,7 +37,7 @@ function isValidEmail(email) {
 */
 function findUserByEmail(email) {
   const users = getUsers();
-  const lowerEmail = email.toLowerCase();
+  const lowerEmail = email.trim().toLowerCase();
 
   for (let i = 0; i < users.length; i++) {
     if (users[i].email.toLowerCase() === lowerEmail) {
@@ -76,9 +76,15 @@ function registerUser(name, email, password, role) {
     return { success: false, message: "Password must be at least 6 characters." };
   }
 
-  // 4. Only student or finder can register publicly (never admin).
-  if (role !== "student" && role !== "finder") {
-    return { success: false, message: "Please choose Student or Finder." };
+  // Student and finder accounts are public. The first admin can be
+  // initialized locally, but a second admin cannot be self-registered.
+  if (role !== "student" && role !== "finder" && role !== "admin") {
+    return { success: false, message: "Please choose a valid account role." };
+  }
+  if (role === "admin" && getUsers().some(function (user) {
+    return user.role === "admin";
+  })) {
+    return { success: false, message: "An administrator account is already set up." };
   }
 
   // 5. The email must not already be in use.
@@ -164,6 +170,10 @@ function getCurrentUser() {
   const users = getUsers();
   for (let i = 0; i < users.length; i++) {
     if (users[i].id === userId) {
+      if (users[i].active === false) {
+        clearSession();
+        return null;
+      }
       return users[i];
     }
   }

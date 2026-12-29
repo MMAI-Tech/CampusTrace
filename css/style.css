@@ -22,14 +22,14 @@
 
 /* ---------- Colour palette and shared values ---------- */
 :root {
-  --navy: #1f3a5f;          /* primary: deep navy for header, headings */
-  --navy-dark: #162b47;     /* darker navy for hovers */
-  --amber: #e08a32;         /* restrained accent (buttons, highlights) */
-  --amber-dark: #c6741f;    /* darker amber for hovers */
+  --navy: #23463f;          /* campus evergreen */
+  --navy-dark: #17352f;
+  --amber: #c47a45;         /* warm copper */
+  --amber-dark: #a95f32;
 
-  --bg: #f5f3ee;            /* warm off-white page background */
-  --surface: #ffffff;       /* cards, panels */
-  --border: #dcd8cf;        /* soft borders */
+  --bg: #f3f0e8;
+  --surface: #fffdf8;
+  --border: #ddd6c9;
 
   --text: #26292e;          /* main text */
   --text-muted: #6b7076;    /* secondary text */
@@ -44,7 +44,7 @@
   --blue: #2f6690;
   --blue-bg: #e2edf4;
 
-  --radius: 6px;            /* modest, consistent corner rounding */
+  --radius: 4px;
   --max-width: 1080px;      /* keeps content readable on wide screens */
 }
 
@@ -75,6 +75,7 @@ h1, h2, h3 {
   color: var(--navy);
   line-height: 1.25;
   margin-bottom: 12px;
+  font-family: Georgia, "Times New Roman", serif;
 }
 
 h1 { font-size: 28px; }
@@ -112,9 +113,11 @@ a:hover {
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-weight: bold;
+  gap: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .2px;
   color: #ffffff;
 }
 
@@ -122,25 +125,10 @@ a:hover {
   text-decoration: none;
 }
 
-/* A small CSS-drawn marker used as a simple logo (no icon library). */
 .brand-mark {
   display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--amber);
-  border-radius: 50%;
-  position: relative;
-}
-.brand-mark::after {
-  /* the little "tail" that turns the circle into a location pin */
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 3px;
-  height: 7px;
-  background-color: var(--amber);
-  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
 }
 
 #nav-links {
@@ -334,22 +322,41 @@ a:focus {
 
 /* ---------- Landing (home) page ---------- */
 .hero {
+  min-height: 470px;
+  display: flex;
+  align-items: center;
   background-color: var(--navy);
+  background-image:
+    linear-gradient(90deg, rgba(20, 45, 39, .96) 0%, rgba(20, 45, 39, .84) 38%, rgba(20, 45, 39, .20) 100%),
+    url("../assets/images/campus-hero.svg");
+  background-size: cover;
+  background-position: center 54%;
   color: #ffffff;
-  padding: 60px 0;
+  padding: 72px 0;
+}
+
+.hero-kicker {
+  color: #e5b282;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
 }
 
 .hero h1 {
   color: #ffffff;
-  font-size: 36px;
+  font-size: clamp(36px, 5vw, 56px);
+  letter-spacing: -.7px;
+  line-height: 1.1;
   max-width: 640px;
 }
 
 .hero p {
-  color: #d4dbe4;
-  font-size: 18px;
-  max-width: 560px;
-  margin: 14px 0 26px 0;
+  color: #e0e5df;
+  font-size: 17px;
+  max-width: 520px;
+  margin: 18px 0 28px;
 }
 
 .hero-actions {
@@ -369,7 +376,7 @@ a:focus {
 .step {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--amber);
+  border-top: 2px solid var(--navy);
   border-radius: var(--radius);
   padding: 20px;
 }
@@ -425,6 +432,11 @@ a:focus {
     grid-template-columns: 1fr;  /* stack the three steps */
   }
 
-  .hero h1 { font-size: 28px; }
+  .hero {
+    min-height: 420px;
+    background-position: 63% center;
+  }
+
+  .hero h1 { font-size: 36px; }
   .hero p { font-size: 16px; }
 }
