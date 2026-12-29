@@ -90,6 +90,39 @@
   resize: vertical;         /* let the user grow it downward only */
 }
 
+.password-input-wrap {
+  position: relative;
+}
+
+.form-group .password-input-wrap input {
+  padding-right: 64px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 3px;
+  padding: 5px 7px;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background-color: var(--bg);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
 /* Clear focus state for keyboard and mouse users. */
 .form-group input:focus,
 .form-group select:focus,

@@ -41,7 +41,11 @@
 
         <div class="form-group">
           <label for="password">Password <span class="label-hint">(at least 6 characters)</span></label>
-          <input type="password" id="password" name="password" placeholder="Choose a password">
+          <div class="password-input-wrap">
+            <input type="password" id="password" name="password" placeholder="Choose a password">
+            <button type="button" class="password-toggle" id="toggle-password"
+                    aria-label="Show password" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
           <div class="field-error" id="password-error"></div>
         </div>
 
@@ -84,6 +88,17 @@
   <script>
     initApp();
     buildNav("register.html");
+
+    const passwordInput = document.getElementById("password");
+    const passwordToggle = document.getElementById("toggle-password");
+    passwordToggle.addEventListener("click", function () {
+      const shouldShow = passwordInput.type === "password";
+      passwordInput.type = shouldShow ? "text" : "password";
+      passwordToggle.textContent = shouldShow ? "Hide" : "Show";
+      passwordToggle.setAttribute("aria-label", shouldShow ? "Hide password" : "Show password");
+      passwordToggle.setAttribute("aria-pressed", String(shouldShow));
+      passwordInput.focus();
+    });
 
     const adminOption = document.getElementById("role-admin-option");
     const hasAdmin = getUsers().some(function (user) {
