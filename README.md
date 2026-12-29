@@ -18,15 +18,26 @@ required. Data is isolated to that browser and device.
 
 1. Register a Student or Finder account.
 2. Log in using the credentials just registered.
-3. If this browser has no administrator yet, the registration page also
-   offers initial Administrator setup. Create that account first if you need
-   to review reports or claims.
-4. The first administrator account can only be created while no admin exists.
-   This is a local-project setup convenience, not secure provisioning.
+3. To enable the single Administrator account, create a local-only
+   `js/admin-config.local.js` file (it is ignored by Git) containing:
+
+   ```js
+   const CAMPUS_ADMIN_CREDENTIALS = {
+     email: "your-local-admin-email",
+     password: "replace-with-your-local-admin-password"
+   };
+   ```
+
+   Set your chosen local credentials in that file. The account is initialized
+   on the first successful admin login; Admin is not a public registration
+   role.
 
 Registration does not automatically sign the new account in. Use **Clear
 local data** on the login page only when you intentionally want to erase all
 accounts, reports, claims, and the current session from this browser.
+
+The local admin config is not included in repository copies. The browser-only
+login is for the semester-project demo and is not production authentication.
 
 ## Roles and workflows
 

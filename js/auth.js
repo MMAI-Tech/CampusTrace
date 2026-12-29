@@ -29,6 +29,18 @@ function isValidEmail(email) {
   return pattern.test(email);
 }
 
+function getConfiguredAdminCredentials() {
+  if (typeof CAMPUS_ADMIN_CREDENTIALS === "undefined" ||
+      !CAMPUS_ADMIN_CREDENTIALS ||
+      typeof CAMPUS_ADMIN_CREDENTIALS.email !== "string" ||
+      typeof CAMPUS_ADMIN_CREDENTIALS.password !== "string" ||
+      CAMPUS_ADMIN_CREDENTIALS.email.trim() === "" ||
+      CAMPUS_ADMIN_CREDENTIALS.password === "") {
+    return null;
+  }
+  return CAMPUS_ADMIN_CREDENTIALS;
+}
+
 /*
   findUserByEmail(email)
   ----------------------------------------------------------
@@ -76,15 +88,14 @@ function registerUser(name, email, password, role) {
     return { success: false, message: "Password must be at least 6 characters." };
   }
 
-  // Student and finder accounts are public. The first admin can be
-  // initialized locally, but a second admin cannot be self-registered.
-  if (role !== "student" && role !== "finder" && role !== "admin") {
-    return { success: false, message: "Please choose a valid account role." };
+  // Administrator accounts are configured locally and cannot be self-registered.
+  if (role !== "student" && role !== "finder") {
+    return { success: false, message: "Please choose Student or Finder." };
   }
-  if (role === "admin" && getUsers().some(function (user) {
-    return user.role === "admin";
-  })) {
-    return { success: false, message: "An administrator account is already set up." };
+  const adminCredentials = getConfiguredAdminCredentials();
+  if (adminCredentials !== null &&
+      email.trim().toLowerCase() === adminCredentials.email.trim().toLowerCase()) {
+    return { success: false, message: "This email address is reserved for the administrator." };
   }
 
   // 5. The email must not already be in use.
@@ -126,12 +137,51 @@ function loginUser(email, password) {
     return { success: false, message: "Please enter your email and password." };
   }
 
-  const user = findUserByEmail(email);
+  const normalizedEmail = email.trim().toLowerCase();
+  const adminCredentials = getConfiguredAdminCredentials();
+  if (adminCredentials !== null &&
+      normalizedEmail === adminCredentials.email.trim().toLowerCase()) {
+    if (adminCredentials.password !== password) {
+      return { success: false, message: "Incorrect email or password." };
+    }
+
+    const users = getUsers();
+    let admin = null;
+    for (let i = 0; i < users.length; i++) {
+      if (users[i].role === "admin") {
+        admin = users[i];
+        break;
+      }
+    }
+
+    if (admin === null) {
+      admin = {
+        id: "campustrace-admin",
+        name: "Administrator",
+        email: normalizedEmail,
+        password: password,
+        role: "admin",
+        active: true,
+        createdAt: new Date().toISOString()
+      };
+      users.push(admin);
+    } else {
+      admin.name = "Administrator";
+      admin.email = normalizedEmail;
+      admin.password = password;
+      admin.active = true;
+    }
+    saveUsers(users);
+    setSession(admin.id);
+    return { success: true, user: admin };
+  }
+
+  const user = findUserByEmail(normalizedEmail);
 
   // We give the same generic message whether the email is unknown or
   // the password is wrong. That is a small good habit: it avoids telling
   // a stranger which emails are registered.
-  if (user === null || user.password !== password) {
+  if (user === null || user.role === "admin" || user.password !== password) {
     return { success: false, message: "Incorrect email or password." };
   }
 
