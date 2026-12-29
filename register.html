@@ -22,7 +22,7 @@
   <div class="auth-wrap">
     <div class="auth-card">
       <h1>Create your account</h1>
-      <p class="subtitle" id="register-subtitle">Create an account to start using CampusTrace.</p>
+      <p class="subtitle">Register as a Student or Finder to start using CampusTrace.</p>
 
       <div id="message" class="message"></div>
 
@@ -62,11 +62,6 @@
               <span class="role-title">Finder</span>
               <span class="role-desc">Report items you have found on campus.</span>
             </label>
-            <label class="role-option" id="role-admin-option" hidden>
-              <input type="radio" name="role" value="admin">
-              <span class="role-title">Administrator</span>
-              <span class="role-desc">Initial local setup only. Review reports, claims, and accounts.</span>
-            </label>
           </div>
         </div>
 
@@ -83,6 +78,7 @@
 
   <script src="js/sample-data.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/admin-config.local.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -100,22 +96,11 @@
       passwordInput.focus();
     });
 
-    const adminOption = document.getElementById("role-admin-option");
-    const hasAdmin = getUsers().some(function (user) {
-      return user.role === "admin";
-    });
-    if (!hasAdmin) {
-      adminOption.hidden = false;
-      document.getElementById("register-subtitle").textContent =
-        "Create a Student or Finder account, or set up the first administrator on this browser.";
-    }
-
     // Highlight whichever role card is selected (purely visual).
     const roleInputs = document.querySelectorAll('input[name="role"]');
     const studentOption = document.getElementById("role-student-option");
     const finderOption = document.getElementById("role-finder-option");
-    const adminRoleOption = document.getElementById("role-admin-option");
-    const roleOptions = [studentOption, finderOption, adminRoleOption];
+    const roleOptions = [studentOption, finderOption];
 
     for (let i = 0; i < roleInputs.length; i++) {
       roleInputs[i].addEventListener("change", function () {
