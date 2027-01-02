@@ -22,8 +22,8 @@
   <main class="page">
     <div class="container">
       <div class="page-header">
-        <h1>Report a Found Item</h1>
-        <p>
+        <h1 id="page-title">Report a Found Item</h1>
+        <p id="page-description">
           Found something on campus? Describe it here. An administrator will
           review your report before it becomes visible to students.
         </p>
@@ -80,8 +80,8 @@
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Submit report</button>
-            <a href="finder-dashboard.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="submit-report">Submit report</button>
+            <a href="finder-dashboard.html" class="btn btn-outline" id="cancel-report">Cancel</a>
           </div>
         </form>
       </div>
@@ -101,6 +101,8 @@
     initApp();
     // Only a logged-in finder may use this page.
     const user = requireRole("finder");
+    const editItemId = new URLSearchParams(window.location.search).get("edit");
+    let itemBeingEdited = null;
 
     // Keep the resized image with the report in local browser storage.
     let selectedImageName = "";
@@ -112,6 +114,39 @@
       // Fill the shared category/location dropdowns.
       fillSelect("category", ITEM_CATEGORIES, "Select a category");
       fillSelect("location", ITEM_LOCATIONS, "Select a location");
+
+      if (editItemId !== null) {
+        const reports = getMyFoundReports();
+        for (let i = 0; i < reports.length; i++) {
+          if (reports[i].id === editItemId) {
+            itemBeingEdited = reports[i];
+            break;
+          }
+        }
+
+        if (itemBeingEdited === null) {
+          showMessage("message", "This report was not found in your reports.", "error");
+          document.getElementById("submit-report").disabled = true;
+        } else if (itemBeingEdited.itemStatus !== "found") {
+          showMessage("message", "This report cannot be changed while a claim is pending or the item has been claimed.", "error");
+          document.getElementById("submit-report").disabled = true;
+        } else {
+          document.title = "Update Found Item - CampusTrace";
+          document.getElementById("page-title").textContent = "Update Found Item";
+          document.getElementById("page-description").textContent =
+            "Update your report. It will be reviewed again before appearing in student listings.";
+          document.getElementById("submit-report").textContent = "Save changes";
+          document.getElementById("cancel-report").href = "my-reports.html";
+          document.getElementById("name").value = itemBeingEdited.name;
+          document.getElementById("category").value = itemBeingEdited.category;
+          document.getElementById("location").value = itemBeingEdited.location;
+          document.getElementById("date").value = itemBeingEdited.date;
+          document.getElementById("description").value = itemBeingEdited.description;
+          selectedImageName = itemBeingEdited.imageName || "";
+          selectedImageData = itemBeingEdited.imageData || "";
+          previewBoxForEdit();
+        }
+      }
 
       // Live image preview when a file is chosen.
       const imageInput = document.getElementById("image");
@@ -175,6 +210,9 @@
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         clearAllErrors();
+        if (editItemId !== null && itemBeingEdited === null) {
+          return;
+        }
 
         const details = {
           name: document.getElementById("name").value,
@@ -186,9 +224,15 @@
           imageData: selectedImageData
         };
 
-        const result = reportFoundItem(details);
+        const result = itemBeingEdited === null
+          ? reportFoundItem(details)
+          : updateMyFoundReport(itemBeingEdited.id, details);
 
         if (result.success) {
+          if (itemBeingEdited !== null) {
+            window.location.href = "my-reports.html?updated=1";
+            return;
+          }
           showMessage(
             "message",
             "Your found-item report was submitted and is pending review.",
@@ -216,6 +260,14 @@
           errorBox.style.display = "none";
         }
         document.getElementById(ids[i]).classList.remove("input-invalid");
+      }
+    }
+
+    function previewBoxForEdit() {
+      const box = document.getElementById("image-preview");
+      if (itemBeingEdited.imageData) {
+        box.innerHTML = itemImageMarkup(itemBeingEdited) +
+          '<div style="margin-top:8px;">' + escapeHtml(itemBeingEdited.imageName || "") + "</div>";
       }
     }
   </script>

@@ -29,6 +29,7 @@
         </p>
       </div>
 
+      <div id="message" class="message"></div>
       <div id="reports-container"></div>
     </div>
   </main>
@@ -47,6 +48,9 @@
     const user = requireRole("finder");
     if (user !== null) {
       buildNav("my-reports.html");
+      if (new URLSearchParams(window.location.search).get("updated") === "1") {
+        showMessage("message", "Your report was updated and sent for review again.", "success");
+      }
       renderReports();
     }
 
@@ -90,6 +94,7 @@
         rows +=   "<td>" + statusBadge(item.moderationStatus) + "</td>";
         rows +=   "<td>" + statusBadge(item.itemStatus) + "</td>";
         rows +=   "<td>" + claimCell + "</td>";
+        rows +=   "<td>" + buildReportActions(item) + "</td>";
         rows += "</tr>";
       }
 
@@ -97,8 +102,32 @@
         '<div class="table-wrap"><table class="data-table">' +
           "<thead><tr>" +
             "<th>Item</th><th>Category</th><th>Found at</th><th>Date</th>" +
-            "<th>Review</th><th>Item status</th><th>Claims</th>" +
+            "<th>Review</th><th>Item status</th><th>Claims</th><th>Actions</th>" +
           "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+
+      const deleteButtons = container.querySelectorAll("[data-delete-item]");
+      for (let i = 0; i < deleteButtons.length; i++) {
+        deleteButtons[i].addEventListener("click", function () {
+          const itemId = this.getAttribute("data-delete-item");
+          if (!window.confirm("Delete this found-item report? This cannot be undone.")) {
+            return;
+          }
+          const result = deleteMyFoundReport(itemId);
+          showMessage("message", result.message, result.success ? "success" : "error");
+          renderReports();
+        });
+      }
+    }
+
+    function buildReportActions(item) {
+      if (item.itemStatus !== "found") {
+        return '<span class="item-meta">Unavailable while claimed</span>';
+      }
+      return '<div class="table-actions">' +
+        '<a class="btn btn-outline btn-small" href="report-found.html?edit=' +
+        encodeURIComponent(item.id) + '">Edit</a>' +
+        '<button type="button" class="btn btn-danger btn-small" data-delete-item="' +
+        escapeHtml(item.id) + '">Delete</button></div>';
     }
   </script>
 </body>
