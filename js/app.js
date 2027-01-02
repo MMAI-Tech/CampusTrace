@@ -21,6 +21,32 @@ function initApp() {
   seedDataIfEmpty();
 }
 
+function isValidReportDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(value + "T00:00:00");
+  if (isNaN(date.getTime()) ||
+      date.getFullYear() !== Number(value.slice(0, 4)) ||
+      date.getMonth() + 1 !== Number(value.slice(5, 7)) ||
+      date.getDate() !== Number(value.slice(8, 10))) {
+    return false;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date <= today;
+}
+
+function todayDateInputValue() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
 /*
   showMessage(elementId, text, type)
   ----------------------------------------------------------

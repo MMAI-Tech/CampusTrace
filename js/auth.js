@@ -29,6 +29,10 @@ function isValidEmail(email) {
   return pattern.test(email);
 }
 
+function isValidPersonName(name) {
+  return /^[\p{L}\p{M} ]+$/u.test(name.trim());
+}
+
 function getConfiguredAdminCredentials() {
   if (typeof CAMPUS_ADMIN_CREDENTIALS === "undefined" ||
       !CAMPUS_ADMIN_CREDENTIALS ||
@@ -76,6 +80,9 @@ function registerUser(name, email, password, role) {
   // 1. Required fields must not be empty.
   if (name.trim() === "" || email.trim() === "" || password.trim() === "") {
     return { success: false, message: "Please fill in all fields." };
+  }
+  if (!isValidPersonName(name)) {
+    return { success: false, message: "Name can contain letters and spaces only." };
   }
 
   // 2. Email must look valid.

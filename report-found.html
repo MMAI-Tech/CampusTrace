@@ -114,6 +114,7 @@
       // Fill the shared category/location dropdowns.
       fillSelect("category", ITEM_CATEGORIES, "Select a category");
       fillSelect("location", ITEM_LOCATIONS, "Select a location");
+      document.getElementById("date").max = todayDateInputValue();
 
       if (editItemId !== null) {
         const reports = getMyFoundReports();

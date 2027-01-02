@@ -94,6 +94,7 @@
       // so they always match the ones used when browsing/filtering.
       fillSelect("category", ITEM_CATEGORIES, "Select a category");
       fillSelect("location", ITEM_LOCATIONS, "Select a location");
+      document.getElementById("date").max = todayDateInputValue();
 
       const form = document.getElementById("lost-form");
       form.addEventListener("submit", function (event) {

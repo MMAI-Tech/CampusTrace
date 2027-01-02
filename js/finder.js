@@ -34,6 +34,9 @@ function validateFoundReportDetails(details) {
   if (details.date === "") {
     return { success: false, message: "Please enter the date you found it." };
   }
+  if (!isValidReportDate(details.date)) {
+    return { success: false, message: "Please enter a valid date that is not in the future." };
+  }
   if (details.description.trim() === "") {
     return { success: false, message: "Please enter a short description." };
   }
