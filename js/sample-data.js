@@ -3,12 +3,14 @@
   User accounts, reports, and claims are created through the application.
 */
 const ITEM_CATEGORIES = [
+  "Books",
   "Wallet",
   "ID Card",
   "Keys",
   "Notebook",
   "Electronics",
   "Clothing",
+  "Personal Items",
   "Other"
 ];
 

@@ -54,6 +54,10 @@ login is for the semester-project demo and is not production authentication.
 New reports require administrator review. Public browsing only includes
 approved found-item reports. A found item becomes unavailable while a claim
 is pending, then moves through claimed and returned states if approved.
+Registration names accept letters and spaces only. Lost/found report dates
+must be valid and cannot be in the future. Item categories include Books and
+Personal Items alongside the other shared categories used by reports and
+browse filters.
 
 ## Project structure
 

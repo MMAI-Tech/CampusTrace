@@ -133,6 +133,9 @@
       if (name.trim() === "") {
         showFieldError("name-error", "name", "Please enter your name.");
         hasError = true;
+      } else if (!isValidPersonName(name)) {
+        showFieldError("name-error", "name", "Use letters and spaces only.");
+        hasError = true;
       }
       if (email.trim() === "") {
         showFieldError("email-error", "email", "Email is required.");
