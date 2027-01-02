@@ -44,7 +44,9 @@ login is for the semester-project demo and is not production authentication.
 - **Student:** submit lost-item reports, browse approved found items, submit
   identifying details for a claim, and track personal reports and claims.
 - **Finder:** submit found-item reports with an optional photo, and track
-  report moderation and claim status.
+  report moderation and claim status. Finders can edit or delete their own
+  reports while no claim is pending or completed; edited reports go back for
+  administrator review.
 - **Administrator:** approve or reject reports and claims, mark approved
   claims' items returned, and disable or reactivate Student and Finder
   accounts.
@@ -79,3 +81,7 @@ CampusTrace/
   report as JPEG data. Storage capacity depends on the browser. Older
   starter demo accounts, reports, and claims are removed on first launch
   after upgrading; other locally saved records are retained.
+- Once both a Student and Finder account exist, a one-time showcase set
+  creates four found reports, four lost reports, and three pending claims
+  linked to those registered actors. This gives the Admin review pages sample
+  work without adding demo login accounts.

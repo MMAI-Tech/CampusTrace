@@ -117,6 +117,7 @@ function registerUser(name, email, password, role) {
 
   users.push(newUser);
   saveUsers(users);
+  seedShowcaseDataIfReady();
 
   return { success: true, user: newUser };
 }

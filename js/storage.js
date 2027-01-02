@@ -30,6 +30,7 @@ const ITEMS_KEY = "campustrace_items";
 const CLAIMS_KEY = "campustrace_claims";
 const SESSION_KEY = "campustrace_session"; // stores the id of the logged-in user
 const LEGACY_DATA_KEY = "campustrace_legacy_demo_removed";
+const SHOWCASE_DATA_KEY = "campustrace_showcase_data_v1";
 
 /*
   seedDataIfEmpty()
@@ -69,6 +70,106 @@ function seedDataIfEmpty() {
     saveClaims(claims);
     localStorage.setItem(LEGACY_DATA_KEY, "1");
   }
+  seedShowcaseDataIfReady();
+}
+
+/*
+  seedShowcaseDataIfReady()
+  ----------------------------------------------------------
+  Adds one review-ready showcase set after both real Student and Finder
+  accounts exist. Records are linked to those accounts, not demo logins.
+*/
+function seedShowcaseDataIfReady() {
+  if (localStorage.getItem(SHOWCASE_DATA_KEY) !== null) {
+    return;
+  }
+
+  const users = getUsers();
+  let student = null;
+  let finder = null;
+  for (let i = 0; i < users.length; i++) {
+    if (users[i].active === false) {
+      continue;
+    }
+    if (student === null && users[i].role === "student") {
+      student = users[i];
+    }
+    if (finder === null && users[i].role === "finder") {
+      finder = users[i];
+    }
+  }
+  if (student === null || finder === null) {
+    return;
+  }
+
+  const now = Date.now();
+  const items = getItems();
+  const claims = getClaims();
+  const foundItems = [
+    { name: "Navy Campus Backpack", category: "Other", location: "Library", date: "2026-12-10", description: "Navy backpack with a small silver keychain on the front pocket.", moderationStatus: "approved", itemStatus: "claim_requested" },
+    { name: "Wireless Earbuds Case", category: "Electronics", location: "Cafeteria", date: "2026-12-12", description: "White charging case with a faint blue mark on the lid.", moderationStatus: "approved", itemStatus: "claim_requested" },
+    { name: "Green Water Bottle", category: "Other", location: "Sports Ground", date: "2026-12-14", description: "Metal bottle with a green finish and a black screw top.", moderationStatus: "approved", itemStatus: "claim_requested" },
+    { name: "Set of Brass Keys", category: "Keys", location: "Main Gate", date: "2026-12-15", description: "Three brass keys on a plain round ring.", moderationStatus: "pending", itemStatus: "found" }
+  ];
+  const lostItems = [
+    { name: "Physics Notebook", category: "Notebook", location: "Room C-204", date: "2026-12-08", description: "Blue-covered notebook with handwritten lecture notes." },
+    { name: "Student ID Holder", category: "ID Card", location: "Main Gate", date: "2026-12-11", description: "Clear plastic holder with a red fabric strap." },
+    { name: "Black Wallet", category: "Wallet", location: "Cafeteria", date: "2026-12-13", description: "Slim black wallet with a small initials card inside." },
+    { name: "Grey Hoodie", category: "Clothing", location: "Lecture Hall A", date: "2026-12-16", description: "Medium grey hoodie left near the back row." }
+  ];
+
+  for (let i = 0; i < foundItems.length; i++) {
+    const found = foundItems[i];
+    items.push({
+      id: "showcase-found-" + (i + 1),
+      name: found.name,
+      category: found.category,
+      description: found.description,
+      location: found.location,
+      date: found.date,
+      reportType: "found",
+      reportedBy: finder.id,
+      imageName: "",
+      imageData: "",
+      moderationStatus: found.moderationStatus,
+      itemStatus: found.itemStatus,
+      createdAt: new Date(now - (foundItems.length - i) * 60000).toISOString()
+    });
+  }
+
+  for (let i = 0; i < lostItems.length; i++) {
+    const lost = lostItems[i];
+    items.push({
+      id: "showcase-lost-" + (i + 1),
+      name: lost.name,
+      category: lost.category,
+      description: lost.description,
+      location: lost.location,
+      date: lost.date,
+      reportType: "lost",
+      reportedBy: student.id,
+      imageName: "",
+      imageData: "",
+      moderationStatus: "pending",
+      itemStatus: "lost",
+      createdAt: new Date(now - (lostItems.length - i) * 60000).toISOString()
+    });
+  }
+
+  for (let i = 0; i < 3; i++) {
+    claims.push({
+      id: "showcase-claim-" + (i + 1),
+      itemId: "showcase-found-" + (i + 1),
+      studentId: student.id,
+      description: "I can identify this item by its distinguishing details.",
+      status: "pending",
+      createdAt: new Date(now - (3 - i) * 30000).toISOString()
+    });
+  }
+
+  saveItems(items);
+  saveClaims(claims);
+  localStorage.setItem(SHOWCASE_DATA_KEY, "1");
 }
 
 /*
@@ -82,6 +183,7 @@ function resetAllData() {
   localStorage.setItem(ITEMS_KEY, JSON.stringify([]));
   localStorage.setItem(CLAIMS_KEY, JSON.stringify([]));
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SHOWCASE_DATA_KEY);
 }
 
 /* ---------- USERS ---------- */

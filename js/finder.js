@@ -21,6 +21,32 @@
    1. REPORT A FOUND ITEM
    ========================================================= */
 
+function validateFoundReportDetails(details) {
+  if (details.name.trim() === "") {
+    return { success: false, message: "Please enter the item name." };
+  }
+  if (details.category === "") {
+    return { success: false, message: "Please choose a category." };
+  }
+  if (details.location === "") {
+    return { success: false, message: "Please choose where you found it." };
+  }
+  if (details.date === "") {
+    return { success: false, message: "Please enter the date you found it." };
+  }
+  if (details.description.trim() === "") {
+    return { success: false, message: "Please enter a short description." };
+  }
+
+  const imageData = details.imageData || "";
+  if (imageData !== "" &&
+      (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageData) ||
+       imageData.length > 1000000)) {
+    return { success: false, message: "The photo is too large or could not be processed. Choose a smaller image." };
+  }
+  return { success: true };
+}
+
 /*
   reportFoundItem(details)
   ----------------------------------------------------------
@@ -47,28 +73,11 @@ function reportFoundItem(details) {
     return { success: false, message: "You must be logged in as a finder." };
   }
 
-  // Required-field validation (image is optional, so it is not checked).
-  if (details.name.trim() === "") {
-    return { success: false, message: "Please enter the item name." };
-  }
-  if (details.category === "") {
-    return { success: false, message: "Please choose a category." };
-  }
-  if (details.location === "") {
-    return { success: false, message: "Please choose where you found it." };
-  }
-  if (details.date === "") {
-    return { success: false, message: "Please enter the date you found it." };
-  }
-  if (details.description.trim() === "") {
-    return { success: false, message: "Please enter a short description." };
+  const validation = validateFoundReportDetails(details);
+  if (!validation.success) {
+    return validation;
   }
   const imageData = details.imageData || "";
-  if (imageData !== "" &&
-      (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(imageData) ||
-       imageData.length > 1000000)) {
-    return { success: false, message: "The photo is too large or could not be processed. Choose a smaller image." };
-  }
 
   // Build the new item, linking it to the finder by their id.
   const items = getItems();
@@ -99,6 +108,83 @@ function reportFoundItem(details) {
   }
 
   return { success: true, item: newItem };
+}
+
+/*
+  updateMyFoundReport(itemId, details)
+  ----------------------------------------------------------
+  Lets a finder update their own found report while the item is available.
+  Changed reports return to pending moderation; claims are blocked while an
+  item is already claimed or being claimed.
+*/
+function updateMyFoundReport(itemId, details) {
+  const user = getCurrentUser();
+  if (user === null || user.role !== "finder") {
+    return { success: false, message: "You must be logged in as a finder." };
+  }
+
+  const item = getItemById(itemId);
+  if (item === null || item.reportType !== "found" || item.reportedBy !== user.id) {
+    return { success: false, message: "This found report was not found in your reports." };
+  }
+  if (item.itemStatus !== "found") {
+    return { success: false, message: "This report cannot be changed while a claim is pending or the item has been claimed." };
+  }
+
+  const validation = validateFoundReportDetails(details);
+  if (!validation.success) {
+    return validation;
+  }
+
+  item.name = details.name.trim();
+  item.category = details.category;
+  item.description = details.description.trim();
+  item.location = details.location;
+  item.date = details.date;
+  item.imageName = details.imageName || "";
+  item.imageData = details.imageData || "";
+  item.moderationStatus = "pending";
+  item.updatedAt = new Date().toISOString();
+  try {
+    saveItems(getItems().map(function (storedItem) {
+      return storedItem.id === item.id ? item : storedItem;
+    }));
+  } catch (error) {
+    if (error && (error.name === "QuotaExceededError" || error.code === 22)) {
+      return { success: false, message: "Browser storage is full. Clear space or update the report without a photo." };
+    }
+    throw error;
+  }
+  return { success: true, item: item };
+}
+
+/*
+  deleteMyFoundReport(itemId)
+  ----------------------------------------------------------
+  Lets a finder delete their own found report while it has no active or
+  completed claim. Any old rejected claim records for the item are removed.
+*/
+function deleteMyFoundReport(itemId) {
+  const user = getCurrentUser();
+  if (user === null || user.role !== "finder") {
+    return { success: false, message: "You must be logged in as a finder." };
+  }
+
+  const item = getItemById(itemId);
+  if (item === null || item.reportType !== "found" || item.reportedBy !== user.id) {
+    return { success: false, message: "This found report was not found in your reports." };
+  }
+  if (item.itemStatus !== "found") {
+    return { success: false, message: "This report cannot be deleted while a claim is pending or the item has been claimed." };
+  }
+
+  saveItems(getItems().filter(function (storedItem) {
+    return storedItem.id !== item.id;
+  }));
+  saveClaims(getClaims().filter(function (claim) {
+    return claim.itemId !== item.id;
+  }));
+  return { success: true, message: "Found report deleted." };
 }
 
 /* =========================================================
